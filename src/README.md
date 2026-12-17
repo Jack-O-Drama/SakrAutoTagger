@@ -24,7 +24,7 @@ var report = AnatomyAnalyzer.Analyze(body, garment).Report;
 
 `Sakr.Classification` recebe o relatório e devolve sugestões com evidências e dúvidas. Também calcula a nota que o SAKR daria, conferida contra o script original em 60.000 combinações.
 
-Versão atual: 5.4. Ver `docs/avaliacoes/classificador-5.4.md`.
+Versão atual: 5.5. Ver `docs/avaliacoes/classificador-5.5.md`.
 
 ## Diferenças em relação à Phase3
 

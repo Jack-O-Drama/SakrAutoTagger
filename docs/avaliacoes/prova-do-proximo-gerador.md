@@ -87,3 +87,17 @@ Limites conhecidos, anotados antes de medir:
 - Armadura completa vira top comum: 6.
 
 Daqui em diante estas roupas podem ser usadas para melhorar as regras. A próxima versão precisa de outra prova.
+
+## Prova da 5.5: roupas dos DLCs
+
+Escolhida em 17/12/2026, com a 5.5 já congelada em `ba2c087fcf76a318b3b8bb41f3f60164ba5a2bca6d4088031e9ed0b58aa7f88b`. Jack não conferiu nenhuma, e Claude não viu medidas nem sugestões delas.
+
+- **Roupas:** as de `DLCRobot.esm`, `DLCCoast.esm` e `DLCNukaWorld.esm` que o programa conseguir abrir.
+- **Conta:** as mesmas medidas das provas anteriores, comparando a 5.3, a 5.4 e a 5.5 com a resposta de Jack.
+- **Uma a uma:** Jack confere sem aprovar em página, porque a aprovação em lote favorece a versão que está na tela.
+- **Uma vez só.**
+
+Limites conhecidos, anotados antes de medir:
+
+- As malhas são do mesmo estúdio das roupas do jogo, que já ensinaram a 5.5. É um teste de roupa nova, e não de autor novo.
+- Jack vai ver a sugestão da 5.5 enquanto responde, e isso favorece a 5.5.

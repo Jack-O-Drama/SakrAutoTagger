@@ -31,6 +31,8 @@ internal static class EngineText
         ["Mostra quase todo o glúteo"] = "Shows almost the whole butt",
         ["Cobre o glúteo e o alto da coxa"] = "Covers the butt and the upper thigh",
         ["A barra fica na altura do glúteo"] = "The hem sits at butt height",
+        ["O glúteo aparece, mas a perna é larga. Confira se é pantsTagTight."] = "The glutes show, but the legs are loose. Check whether it is pantsTagTight.",
+        ["A parte de cima está entre justa e folgada. Confira se é topTagTight."] = "The top is between tight and loose. Check whether it is topTagTight.",
         ["Curta assim, também pode ser roupa íntima (pantyNormal ou pantyThong)."] = "This short, it may also be underwear (pantyNormal or pantyThong).",
         ["O tecido desenha a curva do glúteo"] = "The fabric follows the curve of the butt",
         ["O tecido desenha o vinco do glúteo"] = "The fabric follows the cleft of the butt",

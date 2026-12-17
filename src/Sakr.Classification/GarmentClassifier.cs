@@ -10,7 +10,7 @@ namespace Sakr.Classification;
 /// </summary>
 public static partial class GarmentClassifier
 {
-    public const string Version = "sakr-5.4";
+    public const string Version = "sakr-5.5";
 
     public static SuggestionSet Classify(AnatomyReport report, GarmentFacts? facts = null) => new Run(report, facts ?? new()).Execute();
 
@@ -199,8 +199,11 @@ public static partial class GarmentClassifier
 
             // Calça justa desenha o glúteo no próprio tecido e assenta na cintura. Cinto e jaqueta por cima escondem a cintura, mas não o
             // vinco. Short curto não tem coxa para comparar: vale só o vinco.
+            // Macacão e farda larga também vincam: com a cintura escondida, a perna precisa ser justa no joelho, ou a curva, forte.
             bool bulge = _shape.GluteBulge is >= BulgeTight and < 4.6, cleft = _shape.GluteCleft is >= CleftTight;
-            if (dressedLegs ? bulge && (cleft || (Outer(BodyRegion.Waist)?.P90 ?? 0) < 2.1)
+            bool waist = (Outer(BodyRegion.Waist)?.P90 ?? 0) < 2.1, fitted = _shape.GluteBulge is >= 3 || (Gap(BodyRegion.Knee)?.P50 ?? 0) < .9;
+            if (dressedLegs && bulge && cleft && !waist && !fitted) _doubts.Add("O glúteo aparece, mas a perna é larga. Confira se é pantsTagTight.");
+            if (dressedLegs ? bulge && (waist || cleft && fitted)
                     : thigh < .3 ? _shape.GluteCleft is >= .1 : bulge && cleft)
                 Add("pantsTagTight", dressedLegs ? Margin(_shape.GluteBulge!.Value, BulgeTight, .5) : EvidenceLevel.Weak,
                     dressedLegs ? new Evidence("O tecido desenha a curva do glúteo", (_shape.GluteBulge!.Value, BulgeTight))
@@ -320,9 +323,14 @@ public static partial class GarmentClassifier
             if (upperBack < .68) Add("topTagHalterTop", Margin(upperBack, .68, .06), new Evidence("Boa parte das costas altas à mostra", (upperBack, .68)));
 
             // Justo é acompanhar o tronco na camada que aparece. Região sem tecido não decide.
-            double?[] distances = [Outer(BodyRegion.Cleavage)?.P50 / .72, Outer(BodyRegion.LowerAbdomen)?.P50 / 1.35, Outer(BodyRegion.LowerBack)?.P90 / 2.24];
+            // O colo entre 0,62 e 0,72 dividiu a opinião de quem conferiu: ali o programa avisa, e não marca.
+            double? chest = Outer(BodyRegion.Cleavage)?.P50;
+            double?[] distances = [chest / .72, Outer(BodyRegion.LowerAbdomen)?.P50 / 1.35, Outer(BodyRegion.LowerBack)?.P90 / 2.24];
             if (distances.Count(value => value is not null) >= 2 && distances.All(value => value is null or < 1))
-                Add("topTagTight", Margin(distances.Max()!.Value, 1, .25), new Evidence("A camada visível acompanha o tronco", (distances.Max()!.Value, 1)));
+            {
+                if (chest >= .62) _doubts.Add("A parte de cima está entre justa e folgada. Confira se é topTagTight.");
+                else Add("topTagTight", Margin(distances.Max()!.Value, 1, .25), new Evidence("A camada visível acompanha o tronco", (distances.Max()!.Value, 1)));
+            }
             if (Covered(BodyRegion.BustSide) < .2 && Covered(BodyRegion.BustFront) > .25) _doubts.Add("A lateral do busto parece à mostra. Avalie topTagSideBoob.");
             if (_net == 1) Sheer("topTagSheer", BodyRegion.BustFront);
         }

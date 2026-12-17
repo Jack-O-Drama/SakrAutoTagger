@@ -111,7 +111,7 @@ public sealed class GroupView : INotifyPropertyChanged
     }
 
     /// Depois de dois-pontos. Siglas ficam como estão.
-    private static string LowerFirst(string text) => text.Length > 1 && char.IsLower(text[1]) ? char.ToLowerInvariant(text[0]) + text[1..] : text;
+    private static string LowerFirst(string text) => text.Length > 1 && (char.IsLower(text[1]) || text[1] == ' ') ? char.ToLowerInvariant(text[0]) + text[1..] : text;
 
     public void Open()
     {

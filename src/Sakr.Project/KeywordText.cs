@@ -47,7 +47,7 @@ public static class KeywordText
     private static readonly Dictionary<SakrGroup, (string Portuguese, string English)> Titles = new()
     {
         [SakrGroup.Top] = ("Top", "Top"), [SakrGroup.Skirt] = ("Saia", "Skirt"), [SakrGroup.Pants] = ("Calça", "Pants"), [SakrGroup.Bra] = ("Sutiã", "Bra"), [SakrGroup.Panty] = ("Calcinha", "Panties"),
-        [SakrGroup.ArmorTop] = ("Armadura de cima", "Upper armor"), [SakrGroup.ArmorBottom] = ("Armadura de baixo", "Lower armor"), [SakrGroup.Stockings] = ("Meia", "Stockings"), [SakrGroup.Shoes] = ("Salto", "Heels"),
+        [SakrGroup.ArmorTop] = ("Armadura de cima", "Upper armor"), [SakrGroup.ArmorBottom] = ("Armadura de baixo", "Lower armor"), [SakrGroup.Stockings] = ("Meia", "Stockings"), [SakrGroup.Shoes] = ("Salto", "Shoes"),
     };
 
     private static readonly Dictionary<string, (string Name, string Meaning, string English)> Texts = new()
