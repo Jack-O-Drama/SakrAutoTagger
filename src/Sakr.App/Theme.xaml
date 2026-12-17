@@ -7,7 +7,10 @@
     <SolidColorBrush x:Key="Line" Color="#465152" />
     <SolidColorBrush x:Key="Ink" Color="#EBEEEA" />
     <SolidColorBrush x:Key="Soft" Color="#AEB8B5" />
-    <!-- O amarelo aparece em um lugar só por vez: o que está escolhido. -->
+    <!-- Cada SAKR tem a sua cor, para a pessoa saber de longe em qual está. -->
+    <SolidColorBrush x:Key="OriginalColor" Color="#E2B544" />
+    <SolidColorBrush x:Key="ReduxColor" Color="#67BFD8" />
+    <!-- A cor do SAKR em uso aparece em um lugar só por vez: o que está escolhido. SakrTheme a troca, por isso é sempre DynamicResource. -->
     <SolidColorBrush x:Key="Chosen" Color="#E2B544" />
     <SolidColorBrush x:Key="OnChosen" Color="#201A08" />
     <SolidColorBrush x:Key="Guess" Color="#E8A27A" />
@@ -17,7 +20,7 @@
         <Setter Property="Control.Template">
             <Setter.Value>
                 <ControlTemplate>
-                    <Rectangle Margin="-2" Stroke="{StaticResource Chosen}" StrokeThickness="2" RadiusX="5" RadiusY="5" />
+                    <Rectangle Margin="-2" Stroke="{DynamicResource Chosen}" StrokeThickness="2" RadiusX="5" RadiusY="5" />
                 </ControlTemplate>
             </Setter.Value>
         </Setter>
@@ -53,8 +56,8 @@
         <Setter Property="FocusVisualStyle" Value="{StaticResource Focus}" />
     </Style>
     <Style x:Key="Main" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
-        <Setter Property="Background" Value="{StaticResource Chosen}" />
-        <Setter Property="BorderBrush" Value="{StaticResource Chosen}" />
+        <Setter Property="Background" Value="{DynamicResource Chosen}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Chosen}" />
         <Setter Property="Foreground" Value="{StaticResource OnChosen}" />
         <Setter Property="FontWeight" Value="SemiBold" />
         <Setter Property="Padding" Value="18,9" />
@@ -75,7 +78,7 @@
         </Style.Triggers>
     </Style>
 
-    <!-- Uma keyword. Amarelo é escolhida. Laranja também é escolhida, mas o gerador não tem certeza. -->
+    <!-- Uma keyword. Com a cor do SAKR em uso, é escolhida. Laranja também é escolhida, mas o gerador não tem certeza. -->
     <Style x:Key="Chip" TargetType="ToggleButton">
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="BorderBrush" Value="{StaticResource Line}" />
@@ -91,8 +94,8 @@
         <Setter Property="AutomationProperties.Name" Value="{Binding FullName}" />
         <Style.Triggers>
             <Trigger Property="IsChecked" Value="True">
-                <Setter Property="Background" Value="{StaticResource Chosen}" />
-                <Setter Property="BorderBrush" Value="{StaticResource Chosen}" />
+                <Setter Property="Background" Value="{DynamicResource Chosen}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource Chosen}" />
                 <Setter Property="Foreground" Value="{StaticResource OnChosen}" />
                 <Setter Property="FontWeight" Value="SemiBold" />
             </Trigger>
@@ -140,7 +143,7 @@
         <Setter Property="Background" Value="{StaticResource Field}" />
         <Setter Property="Foreground" Value="{StaticResource Ink}" />
         <Setter Property="CaretBrush" Value="{StaticResource Ink}" />
-        <Setter Property="SelectionBrush" Value="{StaticResource Chosen}" />
+        <Setter Property="SelectionBrush" Value="{DynamicResource Chosen}" />
         <Setter Property="BorderBrush" Value="{StaticResource Line}" />
         <Setter Property="Padding" Value="9,7" />
         <Setter Property="Template">
@@ -151,7 +154,7 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsKeyboardFocused" Value="True">
-                            <Setter TargetName="Face" Property="BorderBrush" Value="{StaticResource Chosen}" />
+                            <Setter TargetName="Face" Property="BorderBrush" Value="{DynamicResource Chosen}" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -236,7 +239,7 @@
                         </Trigger>
                         <Trigger Property="IsSelected" Value="True">
                             <Setter TargetName="Face" Property="Background" Value="{StaticResource Raised}" />
-                            <Setter TargetName="Face" Property="BorderBrush" Value="{StaticResource Chosen}" />
+                            <Setter TargetName="Face" Property="BorderBrush" Value="{DynamicResource Chosen}" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>

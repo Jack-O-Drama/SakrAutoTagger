@@ -87,7 +87,7 @@ public partial class ExportWindow : Window
 
     private void OnVersion(object sender, RoutedEventArgs e)
     {
-        (Settings.Load() with { Sakr = Version }).Save();
+        SakrTheme.Choose(Version);
         OnInclude(sender, e);
     }
 

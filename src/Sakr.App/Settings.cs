@@ -25,7 +25,14 @@ internal sealed record Settings(string? LastFolder, string? ModsFolder = null, s
 
     public void Save()
     {
-        try { Directory.CreateDirectory(Home); File.WriteAllBytes(FilePath, JsonSerializer.SerializeToUtf8Bytes(this)); }
+        // Troca o arquivo de uma vez: outra janela do programa nunca lê uma metade e volta tudo ao começo.
+        try
+        {
+            Directory.CreateDirectory(Home);
+            string half = $"{FilePath}.{Environment.ProcessId}";
+            File.WriteAllBytes(half, JsonSerializer.SerializeToUtf8Bytes(this));
+            File.Move(half, FilePath, true);
+        }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
     }
 }

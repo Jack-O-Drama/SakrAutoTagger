@@ -54,7 +54,7 @@ public partial class App : Application
         }
         // Sem pasta na linha de comando, reabre o que estava aberto: os mods ou a última pasta.
         var settings = Settings.Load();
-        if (settings.Sakr is null) SakrWindow.Ask(settings);
+        if (settings.Sakr is { } sakr) SakrTheme.Apply(sakr); else SakrWindow.AskOnce(settings.ModsFolder);
         MainWindow = new MainWindow(e.Args.FirstOrDefault() ?? (settings.OpensMods ? null : settings.LastFolder));
         MainWindow.Show();
     }

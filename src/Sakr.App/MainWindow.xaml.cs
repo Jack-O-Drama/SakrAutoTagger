@@ -30,8 +30,8 @@ public partial class MainWindow : Window
     private ReviewJournal? _journal;
     private string _journalProblem = "";
     private AcceptedContradictions? _accepted;
-    /// Cada SAKR tem a sua conta da nota. A escolha é feita na primeira abertura e em Gerar patch.
-    private SakrVersion _sakr = Settings.Load().Sakr ?? SakrVersion.Original;
+    /// Cada SAKR tem a sua conta da nota. A escolha é feita na primeira abertura, no começo da lista ou em Gerar patch.
+    private SakrVersion _sakr;
     private ICollectionView? _view;
     private IReadOnlySet<GarmentRow>? _only;
     private int _done;
@@ -61,8 +61,36 @@ public partial class MainWindow : Window
         Closed += (_, _) => { _queue?.Dispose(); _memo?.Save(); _journal?.Dispose(); };
     }
 
+    /// A versão em uso, no título, no começo da lista e na cor do programa. Avisa quando o jogo usa a outra.
+    internal async void ShowSakr()
+    {
+        _sakr = Settings.Load().Sakr ?? SakrVersion.Original;
+        string name = Sakr.Export.SakrEdition.Label(_sakr);
+        (Title, SakrName.Text, WelcomeSakr.Text) = ($"{name} - SAKR Auto Tagger", name, $"Patches para o {name}");
+        System.Windows.Automation.AutomationProperties.SetName(SakrButton, $"Em uso: {name}. Trocar");
+        if (Selected is { } row) ShowReview(row);
+
+        string? mods = (_source as ModGarments)?.Catalog.Instance.Mods ?? Settings.Load().ModsFolder;
+        var (asked, installed) = (_sakr, await Task.Run(() => Sakr.Export.ModsFolder.FindSakr(mods)));
+        // A pessoa pode ter trocado enquanto a pasta era lida.
+        if (asked != _sakr) return;
+        bool other = installed is [var only] && only != _sakr;
+        SakrOther.Text = other ? $"No seu jogo está ligado o {Sakr.Export.SakrEdition.Label(installed[0])}." : "";
+        SakrOther.Visibility = other ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    private void OnChangeSakr(object sender, RoutedEventArgs e)
+    {
+        string? mods = (_source as ModGarments)?.Catalog.Instance.Mods ?? Settings.Load().ModsFolder;
+        new SakrWindow(Sakr.Export.ModsFolder.FindSakr(mods), _sakr) { Owner = this, WindowStartupLocation = WindowStartupLocation.CenterOwner, ShowInTaskbar = false }.ShowDialog();
+        ShowSakr();
+        // As teclas da revisão voltam a valer sem outro clique.
+        if (Selected is not null) FocusSelected();
+    }
+
     private async void OnLoaded(object sender, RoutedEventArgs e)
     {
+        ShowSakr();
         OpenModsButton.Focus();
         if (_firstFolder is { } folder) await OpenAsync(folder);
         else if (Settings.Load() is { OpensMods: true, Organizer: { } organizer, Profile: { } profile, Plugins: { Length: > 0 } plugins }) await ReopenModsAsync(organizer, profile, plugins);
@@ -164,6 +192,7 @@ public partial class MainWindow : Window
             Garments.Focus();
             queue.Start();
             remember(Settings.Load()).Save();
+            ShowSakr();
         }
         catch (Exception e) when (e is InvalidDataException or IOException or UnauthorizedAccessException or System.Text.Json.JsonException or KeyNotFoundException)
         {
@@ -497,8 +526,7 @@ public partial class MainWindow : Window
     {
         var approved = _rows.Values.Where(row => row.State == RowState.Approved).Select(row => new Sakr.Export.PatchGarment(row.Garment.Plugin, row.Garment.LocalId, row.Garment.Name, row.Choice)).ToArray();
         new ExportWindow(approved, _rows.Count - approved.Length, (_source as ModGarments)?.Catalog.Instance.Mods) { Owner = this }.ShowDialog();
-        _sakr = Settings.Load().Sakr ?? _sakr;
-        if (Selected is { } row) ShowReview(row);
+        ShowSakr();
     }
 
     private bool InFilter(GarmentRow row) => FilterContradictions.IsChecked == true ? row.Contradicts : FilterPending.IsChecked == true ? row.State != RowState.Approved : FilterApproved.IsChecked != true || row.State == RowState.Approved;

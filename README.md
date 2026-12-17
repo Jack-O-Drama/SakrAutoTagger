@@ -17,7 +17,7 @@ Funciona no seu computador, sem internet e sem IA externa. Usa Direct3D 11 e nã
 
 ## SAKR original ou Redux
 
-Os dois usam o mesmo nome de arquivo, mas os códigos das keywords mudaram de um para o outro. Um patch feito para um marca coisas erradas no outro, sem nenhum aviso do jogo. Por isso o programa pergunta qual você usa, confere com o que está ligado no Mod Organizer e avisa quando não bate. As suas marcações servem para os dois: para trocar, é só gerar o patch de novo.
+Os dois usam o mesmo nome de arquivo, mas os códigos das keywords mudaram de um para o outro. Um patch feito para um marca coisas erradas no outro, sem nenhum aviso do jogo. Por isso o programa pergunta qual você usa, fica com a cor dele (amarelo no original, azul no Redux), confere com o que está ligado no Mod Organizer e avisa quando não bate. As suas marcações servem para os dois: para trocar, é só gerar o patch de novo.
 
 | Versão | Autoria | Conferida |
 |---|---|---|

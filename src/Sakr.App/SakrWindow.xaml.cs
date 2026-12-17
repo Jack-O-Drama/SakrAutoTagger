@@ -5,13 +5,14 @@ using Sakr.Review;
 
 namespace Sakr.App;
 
-/// <summary>Pergunta uma vez para qual SAKR gerar os patches. Fechar sem escolher deixa o original e pergunta de novo na próxima abertura.</summary>
+/// <summary>Escolhe para qual SAKR gerar os patches. Aparece sozinha só uma vez, e depois quando a pessoa clica em trocar.</summary>
 public partial class SakrWindow : Window
 {
-    private SakrVersion? _choice;
+    private bool _chosen;
 
     /// <param name="installed">As versões ligadas no Mod Organizer. Vazia quando ainda não se sabe.</param>
-    internal SakrWindow(IReadOnlyList<SakrVersion> installed)
+    /// <param name="current">A versão em uso. Nula na primeira vez.</param>
+    internal SakrWindow(IReadOnlyList<SakrVersion> installed, SakrVersion? current = null)
     {
         InitializeComponent();
         Found.Text = installed switch
@@ -20,27 +21,35 @@ public partial class SakrWindow : Window
             { Count: > 1 } => "No seu Mod Organizer há perfis com cada um dos dois.",
             _ => "Escolha o que está instalado no seu Mod Organizer.",
         };
+        OriginalInUse.Visibility = current == SakrVersion.Original ? Visibility.Visible : Visibility.Collapsed;
+        ReduxInUse.Visibility = current == SakrVersion.Redux ? Visibility.Visible : Visibility.Collapsed;
         SourceInitialized += (_, _) => Native.UseDarkTitleBar(new WindowInteropHelper(this).Handle);
-        Loaded += (_, _) => (installed is [SakrVersion.Redux] ? Redux : Original).Focus();
+        Loaded += (_, _) => ((current ?? Likely(installed)) == SakrVersion.Redux ? Redux : Original).Focus();
     }
 
-    internal static void Ask(Settings settings)
+    /// <summary>Pergunta na primeira abertura. Fechar sem clicar também é resposta: fica o que está ligado no Mod Organizer.</summary>
+    internal static void AskOnce(string? mods)
     {
         // Esta janela fecha antes de a principal existir, e isso não pode encerrar o programa.
         var mode = Application.Current.ShutdownMode;
         Application.Current.ShutdownMode = ShutdownMode.OnExplicitShutdown;
-        var window = new SakrWindow(ModsFolder.FindSakr(settings.ModsFolder));
+        var installed = ModsFolder.FindSakr(mods);
+        var window = new SakrWindow(installed);
         window.ShowDialog();
-        if (window._choice is { } choice) (settings with { Sakr = choice }).Save();
+        // Outra janela do programa pode ter respondido enquanto esta esperava.
+        if (!window._chosen) SakrTheme.Choose(Settings.Load().Sakr ?? Likely(installed));
         Application.Current.ShutdownMode = mode;
     }
+
+    private static SakrVersion Likely(IReadOnlyList<SakrVersion> installed) => installed is [SakrVersion.Redux] ? SakrVersion.Redux : SakrVersion.Original;
 
     private void OnOriginal(object sender, RoutedEventArgs e) => Choose(SakrVersion.Original);
     private void OnRedux(object sender, RoutedEventArgs e) => Choose(SakrVersion.Redux);
 
     private void Choose(SakrVersion version)
     {
-        _choice = version;
+        SakrTheme.Choose(version);
+        _chosen = true;
         Close();
     }
 }

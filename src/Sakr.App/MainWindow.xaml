@@ -69,7 +69,18 @@
             </Grid.RowDefinitions>
 
             <DockPanel Background="{StaticResource Panel}">
-                <Grid DockPanel.Dock="Top" Margin="16,14,16,8">
+                <Button x:Name="SakrButton" DockPanel.Dock="Top" Click="OnChangeSakr" Margin="16,14,16,0" Padding="0" Background="{StaticResource Field}"
+                        ToolTip="Os patches e a nota saem para este SAKR. Clique para trocar.">
+                    <DockPanel Width="296">
+                        <Border DockPanel.Dock="Left" Width="5" Background="{DynamicResource Chosen}" CornerRadius="3,0,0,3" />
+                        <TextBlock DockPanel.Dock="Right" Text="Trocar" Foreground="{StaticResource Soft}" FontSize="13" VerticalAlignment="Center" Margin="10,0,14,0" />
+                        <StackPanel Margin="12,9,0,10">
+                            <TextBlock x:Name="SakrName" FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource Chosen}" />
+                            <TextBlock x:Name="SakrOther" Foreground="{StaticResource Guess}" FontSize="13" TextWrapping="Wrap" Margin="0,3,0,0" Visibility="Collapsed" />
+                        </StackPanel>
+                    </DockPanel>
+                </Button>
+                <Grid DockPanel.Dock="Top" Margin="16,10,16,8">
                     <TextBox x:Name="Search" TextChanged="OnSearch" AutomationProperties.Name="Procurar roupa" />
                     <TextBlock x:Name="SearchHint" Text="Procurar por nome, mod ou keyword" Foreground="{StaticResource Soft}" Margin="12,0" VerticalAlignment="Center" IsHitTestVisible="False" TextTrimming="CharacterEllipsis" />
                 </Grid>
@@ -124,9 +135,9 @@
                     <StackPanel Margin="0,0,10,0">
                         <TextBlock x:Name="GarmentName" FontSize="23" FontWeight="SemiBold" TextWrapping="Wrap" LineHeight="29" />
                         <TextBlock x:Name="GarmentOrigin" Style="{StaticResource Reading}" Margin="0,4,0,0" />
-                        <TextBlock x:Name="Score" TextWrapping="Wrap" Margin="0,12,0,0" ToolTip="De 0, toda vestida, a 100, nua. É a nota que o SAKR daria só com esta peça, no ajuste padrão do MCM." />
+                        <TextBlock x:Name="Score" TextWrapping="Wrap" Margin="0,12,0,0" ToolTip="De 0, toda vestida, a 100, nua. É a nota que o SAKR daria só com esta peça, no ajuste padrão." />
                         <TextBlock x:Name="State" TextWrapping="Wrap" LineHeight="20" Margin="0,12,0,0" Visibility="Collapsed" />
-                        <Border x:Name="ContradictionPanel" BorderBrush="{StaticResource Chosen}" BorderThickness="3,0,0,0" Padding="12,2,0,2" Margin="0,16,0,0" Visibility="Collapsed">
+                        <Border x:Name="ContradictionPanel" BorderBrush="{DynamicResource Chosen}" BorderThickness="3,0,0,0" Padding="12,2,0,2" Margin="0,16,0,0" Visibility="Collapsed">
                             <StackPanel>
                                 <TextBlock Text="Diferente de outra roupa sua" FontSize="16" FontWeight="SemiBold" Margin="0,0,0,6" />
                                 <ItemsControl x:Name="ContradictionLines" ItemTemplate="{StaticResource DoubtLine}" Focusable="False" />
@@ -167,7 +178,8 @@
                 <TextBlock Text="SAKR Auto Tagger" FontSize="32" FontWeight="SemiBold" />
                 <TextBlock Style="{StaticResource Reading}" FontSize="15" LineHeight="23" Margin="0,12,0,0"
                            Text="Veja cada roupa em 3D e as keywords do SAKR sugeridas para ela, com o motivo de cada uma. O programa só lê: nada nos seus mods é alterado." />
-                <StackPanel Orientation="Horizontal" Margin="0,24,0,0">
+                <TextBlock x:Name="WelcomeSakr" FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource Chosen}" Margin="0,18,0,0" />
+                <StackPanel Orientation="Horizontal" Margin="0,18,0,0">
                     <Button x:Name="OpenModsButton" Content="Abrir mods do Mod Organizer" Style="{StaticResource Main}" Click="OnOpenMods" />
                     <Button x:Name="OpenButton" Content="Abrir pasta de roupas" Margin="10,0,0,0" Click="OnOpen" />
                 </StackPanel>

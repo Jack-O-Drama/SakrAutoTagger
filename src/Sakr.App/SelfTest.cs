@@ -103,6 +103,22 @@ internal static class SelfTest
 
         if (mods is not null) log["patch"] = await Export(output, mods, chosen);
 
+        // A janela muda de cor e de nome com o SAKR em uso.
+        SakrTheme.Choose(Sakr.Review.SakrVersion.Redux);
+        window.ShowSakr();
+        await Task.Delay(1500);
+        Photograph(window, output, "86-janela-redux");
+        var change = new SakrWindow([Sakr.Review.SakrVersion.Original], Sakr.Review.SakrVersion.Redux);
+        change.Show();
+        await Idle();
+        Photograph(change, output, "87-trocar-sakr");
+        change.Close();
+        SakrTheme.Choose(Sakr.Review.SakrVersion.Original);
+        window.ShowSakr();
+        await Task.Delay(1500);
+        Photograph(window, output, "88-janela-original");
+        log["sakr"] = new { titulo = window.Title, lembrado = Settings.Load().Sakr?.ToString() };
+
         // Tamanho, minimizar e voltar.
         (window.Width, window.Height) = (1080, 640);
         await Idle();
