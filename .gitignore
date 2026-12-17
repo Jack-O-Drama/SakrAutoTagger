@@ -1,0 +1,15 @@
+handoff/
+**/bin/
+**/obj/
+.nuget/
+.dotnet/
+local.json
+*.local.json
+*.nif
+*.dds
+*.bgsm
+*.bgem
+*.ba2
+*.esp
+*.esm
+*.esl

@@ -1,0 +1,29 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Anatomy.Bodies/Anatomy.Bodies.csproj" />
+    <Project Path="src/Anatomy.Contracts/Anatomy.Contracts.csproj" />
+    <Project Path="src/Anatomy.Engine/Anatomy.Engine.csproj" />
+    <Project Path="src/Anatomy.Formats/Anatomy.Formats.csproj" />
+    <Project Path="src/Anatomy.GameData/Anatomy.GameData.csproj" />
+    <Project Path="src/Anatomy.Geometry/Anatomy.Geometry.csproj" />
+    <Project Path="src/Sakr.App/Sakr.App.csproj" />
+    <Project Path="src/Sakr.Classification/Sakr.Classification.csproj" />
+    <Project Path="src/Sakr.Cli/Sakr.Cli.csproj" />
+    <Project Path="src/Sakr.Export/Sakr.Export.csproj" />
+    <Project Path="src/Sakr.Mods/Sakr.Mods.csproj" />
+    <Project Path="src/Sakr.Project/Sakr.Project.csproj" />
+    <Project Path="src/Sakr.Rendering/Sakr.Rendering.csproj" />
+    <Project Path="src/Sakr.Review/Sakr.Review.csproj" />
+    <Project Path="src/Sakr.Scene/Sakr.Scene.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Anatomy.Parity/Anatomy.Parity.csproj" />
+    <Project Path="tests/Anatomy.Tests/Anatomy.Tests.csproj" />
+    <Project Path="tests/Integration/Sakr.Integration.csproj" />
+    <Project Path="tests/Sakr.Bundle/Sakr.Bundle.csproj" />
+    <Project Path="tests/Sakr.DevSet/Sakr.DevSet.csproj" />
+    <Project Path="tests/Sakr.Evaluation/Sakr.Evaluation.csproj" />
+    <Project Path="tests/Sakr.Proof/Sakr.Proof.csproj" />
+    <Project Path="tests/Sakr.Tests/Sakr.Tests.csproj" />
+  </Folder>
+</Solution>

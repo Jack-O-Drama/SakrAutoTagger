@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <AssemblyName>SakrAutoTagger</AssemblyName>
+    <RootNamespace>Sakr.App</RootNamespace>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <!-- O WPF precisa de culturas de verdade e não abre sem elas. -->
+    <InvariantGlobalization>false</InvariantGlobalization>
+    <TieredPGO>true</TieredPGO>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Sakr.Rendering/Sakr.Rendering.csproj" />
+    <ProjectReference Include="../Sakr.Export/Sakr.Export.csproj" />
+    <ProjectReference Include="../Sakr.Mods/Sakr.Mods.csproj" />
+    <ProjectReference Include="../Sakr.Review/Sakr.Review.csproj" />
+  </ItemGroup>
+</Project>

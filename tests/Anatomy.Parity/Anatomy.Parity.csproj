@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <ServerGarbageCollection>true</ServerGarbageCollection>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/Sakr.Project/Sakr.Project.csproj" />
+    <ProjectReference Include="../../src/Anatomy.Bodies/Anatomy.Bodies.csproj" />
+    <ProjectReference Include="../../src/Anatomy.Engine/Anatomy.Engine.csproj" />
+  </ItemGroup>
+</Project>

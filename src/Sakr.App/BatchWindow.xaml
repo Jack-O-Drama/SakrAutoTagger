@@ -1,0 +1,96 @@
+<Window x:Class="Sakr.App.BatchWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Conferir várias" Width="1480" Height="900" MinWidth="980" MinHeight="620" WindowStartupLocation="CenterOwner" ShowInTaskbar="False" PreviewKeyDown="OnKey" FocusVisualStyle="{x:Null}"
+        Background="{StaticResource Ground}" Foreground="{StaticResource Ink}" FontFamily="Segoe UI Variable Text, Segoe UI" FontSize="14" UseLayoutRounding="True">
+    <Window.Resources>
+        <Style x:Key="Tile" TargetType="ToggleButton">
+            <Setter Property="Background" Value="{StaticResource Panel}" />
+            <Setter Property="Foreground" Value="{StaticResource Ink}" />
+            <Setter Property="Margin" Value="5" />
+            <Setter Property="FocusVisualStyle" Value="{StaticResource Focus}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ToggleButton">
+                        <Border x:Name="Face" Background="{TemplateBinding Background}" BorderBrush="{StaticResource Panel}" BorderThickness="2" CornerRadius="4">
+                            <ContentPresenter />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Face" Property="BorderBrush" Value="{StaticResource Soft}" />
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="False">
+                                <Setter TargetName="Face" Property="BorderBrush" Value="{StaticResource Guess}" />
+                                <Setter TargetName="Face" Property="Background" Value="{StaticResource Ground}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <DataTemplate x:Key="TileView">
+            <ToggleButton IsChecked="{Binding IsIn, Mode=TwoWay}" IsEnabled="{Binding IsOpen}" Style="{StaticResource Tile}" ToolTip="{Binding Help}" AutomationProperties.Name="{Binding Title}">
+                <DockPanel>
+                    <StackPanel DockPanel.Dock="Bottom" Margin="10,7,10,9">
+                        <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Text="{Binding Suggestion}" FontSize="13" TextTrimming="CharacterEllipsis" Margin="0,2,0,0" />
+                        <TextBlock Text="{Binding Note}" FontSize="12.5" TextTrimming="CharacterEllipsis" Margin="0,2,0,0">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Foreground" Value="{StaticResource Soft}" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsWarning}" Value="True">
+                                            <Setter Property="Foreground" Value="{StaticResource Guess}" />
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding IsOpen}" Value="False">
+                                            <Setter Property="Foreground" Value="{StaticResource Done}" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                    </StackPanel>
+                    <Grid Background="#7D888C">
+                        <Grid.Style>
+                            <Style TargetType="Grid">
+                                <Style.Triggers>
+                                    <!-- Só a foto apaga: o nome continua legível. -->
+                                    <DataTrigger Binding="{Binding IsIn}" Value="False">
+                                        <Setter Property="Opacity" Value="0.35" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Grid.Style>
+                        <TextBlock Text="{Binding Waiting}" Foreground="{StaticResource Field}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        <Image Source="{Binding Photo}" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality" />
+                    </Grid>
+                </DockPanel>
+            </ToggleButton>
+        </DataTemplate>
+        <ItemsPanelTemplate x:Key="Sheet">
+            <UniformGrid Columns="5" Rows="2" />
+        </ItemsPanelTemplate>
+    </Window.Resources>
+    <DockPanel>
+        <DockPanel DockPanel.Dock="Top" Margin="24,18,24,10">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Top" Margin="20,2,0,0">
+                <RadioButton x:Name="Likely" Style="{StaticResource Filter}" Checked="OnPart" GroupName="Part" />
+                <RadioButton x:Name="Nothing" Style="{StaticResource Filter}" Checked="OnPart" GroupName="Part" />
+                <RadioButton x:Name="Doubtful" Style="{StaticResource Filter}" Checked="OnPart" GroupName="Part" />
+            </StackPanel>
+            <StackPanel>
+                <TextBlock x:Name="Heading" FontSize="23" FontWeight="SemiBold" TextWrapping="Wrap" />
+                <TextBlock x:Name="Explanation" Style="{StaticResource Reading}" Margin="0,6,0,0" />
+            </StackPanel>
+        </DockPanel>
+        <DockPanel DockPanel.Dock="Bottom" Background="{StaticResource Field}">
+            <Button x:Name="ApproveButton" DockPanel.Dock="Right" Style="{StaticResource Main}" Click="OnApprove" MinWidth="250" Margin="10,10,24,10" ToolTip="Tecla Enter" />
+            <Button x:Name="SkipButton" DockPanel.Dock="Right" Content="Pular página" Click="OnSkip" Margin="8,10,0,10" VerticalAlignment="Center" ToolTip="Page Down" />
+            <Button x:Name="BackButton" DockPanel.Dock="Right" Content="Página anterior" Click="OnBack" Margin="8,10,0,10" VerticalAlignment="Center" ToolTip="Page Up" />
+            <Button x:Name="UndoButton" DockPanel.Dock="Right" Content="Desfazer" Click="OnUndo" Margin="10,10,0,10" VerticalAlignment="Center" ToolTip="Ctrl+Z. Desfaz a última página aprovada" />
+            <TextBlock x:Name="Outcome" VerticalAlignment="Center" Margin="24,10,0,10" Foreground="{StaticResource Soft}" TextTrimming="CharacterEllipsis" />
+        </DockPanel>
+        <Grid Margin="19,0,19,8">
+            <ItemsControl x:Name="Tiles" ItemTemplate="{StaticResource TileView}" ItemsPanel="{StaticResource Sheet}" Focusable="False" />
+            <TextBlock x:Name="Finished" Style="{StaticResource Reading}" FontSize="16" LineHeight="25" MaxWidth="620" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed" />
+        </Grid>
+    </DockPanel>
+</Window>

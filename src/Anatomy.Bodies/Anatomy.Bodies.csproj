@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="../Anatomy.Contracts/Anatomy.Contracts.csproj" />
+    <ProjectReference Include="../Anatomy.Geometry/Anatomy.Geometry.csproj" />
+  </ItemGroup>
+</Project>

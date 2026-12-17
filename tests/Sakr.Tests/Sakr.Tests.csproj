@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../Anatomy.Tests/Program.cs" />
+    <ProjectReference Include="../../src/Sakr.Export/Sakr.Export.csproj" />
+    <ProjectReference Include="../../src/Sakr.Mods/Sakr.Mods.csproj" />
+    <ProjectReference Include="../../src/Sakr.Review/Sakr.Review.csproj" />
+    <ProjectReference Include="../../src/Sakr.Scene/Sakr.Scene.csproj" />
+    <ProjectReference Include="../../src/Sakr.Classification/Sakr.Classification.csproj" />
+  </ItemGroup>
+</Project>

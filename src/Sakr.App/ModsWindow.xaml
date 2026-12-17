@@ -1,0 +1,62 @@
+<Window x:Class="Sakr.App.ModsWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Abrir mods do Mod Organizer" Width="940" Height="720" MinWidth="720" MinHeight="480" WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
+        Background="{StaticResource Ground}" Foreground="{StaticResource Ink}" FontFamily="Segoe UI Variable Text, Segoe UI" FontSize="14" UseLayoutRounding="True">
+    <Window.Resources>
+        <DataTemplate x:Key="ModLine">
+            <CheckBox IsChecked="{Binding IsChosen}" Foreground="{StaticResource Ink}" VerticalContentAlignment="Center" FocusVisualStyle="{StaticResource Focus}" AutomationProperties.Name="{Binding Plugin}">
+                <StackPanel Margin="8,0,0,0">
+                    <TextBlock Text="{Binding Plugin}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Text="{Binding Detail}" Foreground="{StaticResource Soft}" FontSize="13" Margin="0,2,0,0" TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+            </CheckBox>
+        </DataTemplate>
+        <DataTemplate x:Key="ProfileLine">
+            <TextBlock Text="{Binding}" TextTrimming="CharacterEllipsis" />
+        </DataTemplate>
+    </Window.Resources>
+    <DockPanel>
+        <DockPanel DockPanel.Dock="Top" Margin="24,20,24,14">
+            <Button x:Name="ChooseFolder" DockPanel.Dock="Right" Content="Escolher Mod Organizer" Click="OnChooseFolder" Margin="14,0,0,0" VerticalAlignment="Top" />
+            <StackPanel>
+                <TextBlock Text="De quais mods abrir as roupas?" FontSize="23" FontWeight="SemiBold" TextWrapping="Wrap" />
+                <TextBlock x:Name="Explanation" Style="{StaticResource Reading}" Margin="0,8,0,0" />
+            </StackPanel>
+        </DockPanel>
+        <DockPanel DockPanel.Dock="Bottom" Background="{StaticResource Field}">
+            <Button x:Name="OpenButton" DockPanel.Dock="Right" Content="Abrir" Style="{StaticResource Main}" Click="OnOpen" Margin="10,10,24,10" IsEnabled="False" />
+            <Button DockPanel.Dock="Right" Content="Cancelar" IsCancel="True" Margin="10,10,0,10" VerticalAlignment="Center" />
+            <TextBlock x:Name="Outcome" TextWrapping="Wrap" VerticalAlignment="Center" Margin="24,10,0,10" Foreground="{StaticResource Soft}" />
+        </DockPanel>
+        <Grid x:Name="Body" Margin="24,0,24,16">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="240" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <DockPanel>
+                <TextBlock DockPanel.Dock="Top" Text="Perfil" FontSize="16" FontWeight="SemiBold" Margin="0,4,0,14" />
+                <Button DockPanel.Dock="Bottom" Content="Ler de novo" Click="OnReload" Margin="0,10,0,0" HorizontalAlignment="Left" ToolTip="Use depois de ligar, desligar ou instalar mods no Mod Organizer." />
+                <Border Background="{StaticResource Panel}" CornerRadius="4">
+                    <ListBox x:Name="Profiles" ItemTemplate="{StaticResource ProfileLine}" SelectionChanged="OnProfile" Background="Transparent" Foreground="{StaticResource Ink}" BorderThickness="0" Padding="0"
+                             ScrollViewer.HorizontalScrollBarVisibility="Disabled" AutomationProperties.Name="Perfis do Mod Organizer" />
+                </Border>
+            </DockPanel>
+            <DockPanel Grid.Column="1" Margin="14,0,0,0">
+                <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+                    <Button x:Name="NoneButton" DockPanel.Dock="Right" Content="Desmarcar todos" Click="OnNone" Margin="8,0,0,0" />
+                    <Button x:Name="AllButton" DockPanel.Dock="Right" Content="Marcar todos" Click="OnAll" Margin="10,0,0,0" ToolTip="Marca os que aparecem na lista, menos os do próprio jogo." />
+                    <Grid>
+                        <TextBox x:Name="Search" TextChanged="OnSearch" AutomationProperties.Name="Procurar mod" />
+                        <TextBlock x:Name="SearchHint" Text="Procurar mod" Foreground="{StaticResource Soft}" Margin="12,0" VerticalAlignment="Center" IsHitTestVisible="False" />
+                    </Grid>
+                </DockPanel>
+                <Grid Background="{StaticResource Panel}">
+                    <ListBox x:Name="Mods" ItemTemplate="{StaticResource ModLine}" Background="Transparent" Foreground="{StaticResource Ink}" BorderThickness="0" Padding="0" PreviewKeyDown="OnModKey"
+                             ScrollViewer.HorizontalScrollBarVisibility="Disabled" ScrollViewer.CanContentScroll="True" VirtualizingPanel.IsVirtualizing="True"
+                             VirtualizingPanel.VirtualizationMode="Recycling" VirtualizingPanel.ScrollUnit="Pixel" AutomationProperties.Name="Mods com roupas femininas" />
+                    <!-- Fica por cima da primeira linha mesmo vazio: sem isto, engole o clique na caixinha dela. -->
+                    <TextBlock x:Name="Status" Style="{StaticResource Reading}" Margin="20,18" VerticalAlignment="Top" IsHitTestVisible="False" />
+                </Grid>
+            </DockPanel>
+        </Grid>
+    </DockPanel>
+</Window>

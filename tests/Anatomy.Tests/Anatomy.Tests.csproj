@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/Anatomy.Bodies/Anatomy.Bodies.csproj" />
+    <ProjectReference Include="../../src/Anatomy.Engine/Anatomy.Engine.csproj" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><OutputType>Exe</OutputType><AssemblyName>sakr-cli</AssemblyName></PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Anatomy.GameData/Anatomy.GameData.csproj" />
+    <ProjectReference Include="../Anatomy.Formats/Anatomy.Formats.csproj" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <PackageReference Include="Mutagen.Bethesda.Fallout4" Version="[0.54.4]" />
+  </ItemGroup>
+</Project>

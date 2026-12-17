@@ -1,0 +1,423 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rotulagem SAKR</title>
+<style>
+:root{--ink:#1d2932;--soft:#5a6873;--panel:#f2f5f6;--line:#cfd7db;--stage:#8b949a;--pick:#0a5875;--pickbg:#d9eaf0;--doubt:#8f5200;--doubtbg:#fbe9cc}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{font:15px/1.45 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;color:var(--ink);background:var(--panel)}
+button,textarea{font:inherit;color:inherit}
+button{cursor:pointer;background:#fff;border:1px solid var(--line);border-radius:5px;padding:6px 12px}
+button:hover:not(:disabled){border-color:var(--pick)}
+button:disabled{opacity:.5;cursor:default}
+button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+:focus-visible{outline:3px solid #2b8fb5;outline-offset:1px}
+[hidden]{display:none!important}
+#inicio{max-width:640px;margin:0 auto;padding:9vh 24px}
+h1{font-size:30px;line-height:1.2;font-weight:600;margin:0 0 14px}
+h2{font-size:18px;font-weight:600;margin:26px 0 6px}
+#inicio p,#inicio li{max-width:68ch}
+#inicio li{margin:5px 0}
+.forte{background:var(--pick);border-color:var(--pick);color:#fff;font-weight:600}
+#erro,#aviso{color:#a01f1f;font-weight:600}
+#tela{height:100%;display:grid;grid-template-columns:minmax(0,1fr) 450px}
+#palco{position:relative;background:var(--stage);min-height:0;overflow:hidden}
+canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+canvas:active{cursor:grabbing}
+.barra{position:absolute;left:14px;bottom:14px;right:14px;display:flex;flex-wrap:wrap;gap:6px}
+.barra span{width:10px}
+#espera{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-size:18px;pointer-events:none;text-align:center;padding:30px}
+#painel{display:flex;flex-direction:column;min-height:0;border-left:1px solid var(--line)}
+header{padding:14px 18px 12px;border-bottom:1px solid var(--line)}
+header div{display:flex;align-items:baseline;gap:10px}
+#onde{font-size:19px;font-weight:600;flex:1}
+progress{width:100%;height:6px;margin-top:8px;accent-color:var(--pick);display:block}
+#ficha{flex:1;overflow:auto;padding:6px 18px 18px;scrollbar-gutter:stable}
+details{border-bottom:1px solid var(--line)}
+summary{cursor:pointer;padding:10px 0;font-weight:600;font-size:16px}
+summary small{font-weight:400;font-size:14px;color:var(--pick);margin-left:8px}
+.op{display:grid;grid-template-columns:1fr 34px;gap:6px;margin-bottom:5px}
+.op label{display:grid;grid-template-columns:20px 1fr;gap:8px;padding:7px 9px;border-radius:5px;background:#fff;cursor:pointer;border:1px solid transparent}
+.op label:hover{border-color:var(--pick)}
+.op.sim label{background:var(--pickbg);border-color:var(--pick)}
+.op.off label{opacity:.55;cursor:default;border-color:transparent}
+.op b{font-weight:600;display:block}
+.op small{color:var(--soft);font-size:13.5px;display:block;line-height:1.35}
+.op input{margin:3px 0 0;width:16px;height:16px;accent-color:var(--pick)}
+.op button{padding:0}
+.op button[aria-pressed=true]{background:var(--doubtbg);border-color:var(--doubt);color:var(--doubt);font-weight:700}
+.sub{font-size:14px;color:var(--soft);margin:10px 0 6px}
+details>div{padding-bottom:10px}
+.geral{margin-top:14px;display:grid;gap:8px}
+.geral label{display:flex;gap:8px;align-items:flex-start}
+.geral input{margin-top:4px;accent-color:var(--pick)}
+textarea{width:100%;min-height:54px;border:1px solid var(--line);border-radius:5px;padding:7px 9px;resize:vertical;background:#fff}
+#num{width:68px;font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:5px}
+footer{padding:12px 18px;border-top:1px solid var(--line);display:grid;gap:8px}
+footer div{display:flex;gap:8px}
+footer .forte{flex:1}
+#aviso{margin:0;font-size:14px}
+#aviso:empty{display:none}
+@media(max-width:900px){#tela{grid-template-columns:1fr;grid-template-rows:48vh 1fr}#painel{border-left:0;border-top:1px solid var(--line)}}
+</style>
+
+<main id="inicio">
+<h1>Marcar keywords do SAKR</h1>
+<p>Você vê cada roupa em 3D e marca o que ela é. O programa não mostra nome, medidas nem sugestão, para a resposta ser só sua.</p>
+<p><button class="forte" id="abrir">Abrir pasta do pacote</button> <button id="retomar">Carregar um progresso salvo</button></p>
+<p id="erro" role="alert"></p>
+<h2>Como marcar</h2>
+<ul>
+<li>Siga a definição escrita em cada opção, mesmo que o nome sugira outra coisa.</li>
+<li>Abra só os grupos que a peça tem. Grupo fechado conta como “não tem”.</li>
+<li>Vestido recebe Top e Saia. Macacão recebe Top e Calça.</li>
+<li>Marque só o que esta peça cobre, sem imaginar outra roupa junto.</li>
+<li>Conte só o que dá para ver. Camada totalmente escondida por baixo de outra não conta.</li>
+<li>Jaqueta ou colete aberto que deixa os mamilos à mostra não conta como Top. Se a peça for só isso, marque “Nenhuma keyword serve”.</li>
+<li>Casaco comprido aberto, com a virilha à mostra, não conta como Saia, mesmo cobrindo atrás.</li>
+<li>Roupa com placas, cintos ou ombreiras por cima continua sendo Top, Calça ou Saia. Use Armadura quando a peça inteira for de proteção, como um peitoral sozinho.</li>
+<li>Pé do corpo aparecendo fora da meia ou do salto é só exibição. Ignore.</li>
+<li>Pele aparecendo em manchas no meio do tecido é defeito de encaixe com o corpo. Considere como tecido.</li>
+<li>Use o botão <b>?</b> quando ficar em dúvida, mesmo numa opção que você não marcou.</li>
+<li>Algumas roupas aparecem de novo no fim. Marque sem tentar lembrar a primeira resposta: isso mede o quanto a definição deixa margem.</li>
+</ul>
+<p>O progresso fica neste navegador. Baixe uma cópia ao terminar cada sessão.</p>
+</main>
+
+<main id="tela" hidden>
+<section id="palco" aria-label="Roupa em 3D">
+<canvas id="c"></canvas><div id="espera"></div>
+<div class="barra">
+<button data-v="0,0">Frente</button><button data-v="180,0">Costas</button><button data-v="90,0">Lado</button><button data-v="0,55">De baixo</button><span></span>
+<button id="bcorpo" aria-pressed="true">Corpo</button><button id="btex" aria-pressed="true">Textura</button><button id="bperto">Aproximar na roupa</button>
+</div>
+</section>
+<section id="painel">
+<header><div><span id="onde"></span><input id="num" type="number" min="1" placeholder="nº" aria-label="Ir para a peça número" title="Digite o número e aperte Enter"><button id="pendente">Ir para a pendente</button></div><progress id="prog" aria-label="Peças marcadas"></progress></header>
+<div id="ficha"></div>
+<footer><p id="aviso" role="alert"></p><div><button id="ant">Anterior</button><button class="forte" id="salvar">Salvar e ir para a próxima</button></div><div><button id="baixar">Baixar cópia do progresso</button></div></footer>
+</section>
+</main>
+<input type="file" id="pasta" webkitdirectory hidden><input type="file" id="arquivo" accept=".json" hidden>
+
+<script>
+'use strict'
+// Definições resumidas dos textos do MCM do SAKR 1.1.2. b = base (uma por grupo), t = tag.
+const G=[
+['Top',[
+ ['topFull','b','Full','Cobre todo o busto visto de frente: sem decote e sem busto aparecendo por baixo.'],
+ ['topCleavage','b','Cleavage','Mostra bastante do busto: decote por cima ou pelo meio, ou busto aparecendo por baixo.'],
+ ['topLowCutCleavage','b','Low cut cleavage','Decote tão baixo que a área entre os mamilos fica toda exposta. Se só aparece busto por baixo, é Cleavage.'],
+ ['topTagCropTop','t','Crop top','Mostra a barriga, por ser curto ou por estar aberto na frente.'],
+ ['topTagTankTop','t','Tank top','Sem manga: mostra as axilas e parte dos ombros.'],
+ ['topTagHalterTop','t','Halter top','Mostra boa parte das costas. Olhe a parte de cima, na altura das escápulas: pele só na cintura é Crop top.'],
+ ['topTagSideBoob','t','Side boob','Mostra boa parte da lateral do busto.'],
+ ['topTagTight','t','Tight','Justo: acompanha as curvas e o formato do busto.'],
+ ['topTagSheer','t','Sheer','Tecido transparente: dá para ver parcialmente através.']]],
+['Saia',[
+ ['skirtLong','b','Long','Cobre as pernas inteiras ou quase.'],
+ ['skirtShort','b','Short','Desce cobrindo uma boa parte das coxas.'],
+ ['skirtMini','b','Mini','A barra termina logo abaixo do bumbum e deixa quase toda a coxa à mostra.'],
+ ['skirtMicro','b','Micro','Deixa à mostra a parte de baixo do bumbum e a virilha.'],
+ ['skirtTagTight','t','Tight','Justa: acompanha as curvas.'],
+ ['skirtTagSheer','t','Sheer','Tecido transparente: dá para ver parcialmente através.']]],
+['Calça',[
+ ['pantsLong','b','Long','Vai até os joelhos ou passa deles.'],
+ ['pantsShorts','b','Shorts','Mostra boa parte das coxas, mas cobre o bumbum. Na dúvida, olhe a barra por trás: recorte no cós não conta.'],
+ ['pantsHotPants','b','Hot pants','Tão curta que a barra, vista por trás, mostra a parte de baixo do bumbum, mesmo que só a ponta.'],
+ ['pantsThong','b','Thong','Em formato de fio: mostra quase todo o bumbum e só cobre a virilha.'],
+ ['pantsTagTight','t','Tight','Justa: contorna totalmente o formato do bumbum.'],
+ ['pantsTagSheer','t','Sheer','Tecido transparente: dá para ver parcialmente através.']]],
+['Sutiã',[
+ ['braNormal','b','Normal','Sutiã comum, cobre os seios de forma conservadora.'],
+ ['braBikini','b','Bikini','Mostra bastante decote e lateral do busto.'],
+ ['braMicroBikini','b','Micro bikini','Mal cobre os mamilos e mostra todo o resto.'],
+ ['braTagSheer','t','Sheer','Tecido transparente: dá para ver parcialmente através.']]],
+['Calcinha',[
+ ['pantyNormal','b','Normal','Tradicional: cobre boa parte do bumbum e da frente.'],
+ ['pantyThong','b','Thong','Mostra boa parte do bumbum, mas cobre bem a frente.'],
+ ['pantyGString','b','G-string','De cordinha: mostra o bumbum inteiro e mal cobre a virilha.'],
+ ['pantyTagSheer','t','Sheer','Tecido transparente: dá para ver parcialmente através.']]],
+['Armadura de cima',[
+ ['armorTopFull','b','Full','Peça de armadura que cobre todo o tronco ou quase.'],
+ ['armorTopBreast','b','Breast','Peça de armadura que cobre só os seios.'],
+ ['armorTopLewd','b','Lewd','Peça de armadura que mal cobre os mamilos.']]],
+['Armadura de baixo',[
+ ['armorBottomFull','b','Full','Peça de armadura que cobre toda a parte de baixo do corpo ou quase.'],
+ ['armorBottomButt','b','Butt','Peça de armadura que cobre só o bumbum.'],
+ ['armorBottomLewd','b','Lewd','Peça de armadura que mal cobre a virilha.']]],
+['Meias',[
+ ['stockingsLong','b','Long','Meia longa, na altura do joelho ou acima.'],
+ ['stockingsTagShiny','t','Shiny','Material brilhante, como látex ou couro.'],
+ ['stockingsTagSheer','t','Sheer','Tecido transparente: dá para ver parcialmente através.']]],
+['Salto',[
+ ['shoesHighHeels','b','High heels','Salto alto, ainda mais ou menos confortável.'],
+ ['shoesKillerHeels','b','Killer heels','Salto extremamente alto, em que não dá para andar normalmente.']]]
+]
+const $=id=>document.getElementById(id)
+const fnv=s=>{let h=0x811c9dc5;for(const ch of new TextEncoder().encode(s))h=Math.imul(h^ch,0x01000193)>>>0;h^=h>>>15;h=Math.imul(h,0x2c1b3c6d)>>>0;return(h^h>>>12)>>>0}
+let files,fila=[],pos=0,R={},rasc,pacote,inicioPeca=0,guardado=null,token=0
+
+// ---------- pacote ----------
+$('abrir').onclick=()=>$('pasta').click()
+$('retomar').onclick=()=>$('arquivo').click()
+$('arquivo').onchange=async e=>{
+ const f=e.target.files[0];if(!f)return
+ try{const j=JSON.parse(await f.text());if(j.formato!=='rotulos-sakr-1'||!j.respostas)throw 0
+  guardado=j;$('erro').textContent='';$('retomar').textContent='Progresso carregado: '+Object.keys(j.respostas).length+' peças'
+ }catch{$('erro').textContent='Esse arquivo não é um progresso desta tela. Escolha o .json baixado por ela.'}
+}
+$('pasta').onchange=async e=>{
+ try{
+  const todos=[...e.target.files];files=new Map()
+  const metas=todos.filter(f=>f.name==='meta.json')
+  if(!metas.length)throw Error('Não achei nenhuma roupa nessa pasta. Escolha a pasta que contém uma subpasta por peça e a subpasta “corpos”.')
+  const corpo=metas.find(f=>/(^|\/)corpos\/CBBEBody\/meta\.json$/.test(f.webkitRelativePath))
+  if(!corpo)throw Error('Falta o corpo de referência (corpos/CBBEBody) nessa pasta.')
+  const raiz=corpo.webkitRelativePath.replace(/corpos\/CBBEBody\/meta\.json$/,'')
+  for(const f of todos)if(f.webkitRelativePath.startsWith(raiz))files.set(f.webkitRelativePath.slice(raiz.length),f)
+  const chaves=[]
+  for(const p of files.keys()){const m=p.match(/^([^/]+)\/meta\.json$/);if(m)chaves.push(m[1])}
+  // Peças com a mesma forma de outra, listadas em fora.json, contam uma vez só.
+  if(files.has('fora.json')){const f=new Set(JSON.parse(await files.get('fora.json').text()));for(let i=chaves.length;i--;)if(f.has(chaves[i]))chaves.splice(i,1)}
+  // Peças no slot 33 substituem o corpo no jogo: a pele visível é a da própria roupa.
+  slot33=new Set(files.has('slot33.json')?JSON.parse(await files.get('slot33.json').text()):[])
+  const linhas=[]
+  for(const k of chaves.sort())linhas.push(k+'|'+JSON.parse(await files.get(k+'/meta.json').text()).sourceSha256)
+  pacote=linhas.length+'-'+fnv(linhas.join('\n')).toString(16).padStart(8,'0')
+  const ordem=chaves.slice().sort((a,b)=>fnv('ordem|'+a)-fnv('ordem|'+b)||(a<b?-1:1))
+  const rep=chaves.slice().sort((a,b)=>fnv('repete|'+a)-fnv('repete|'+b)||(a<b?-1:1)).slice(0,Math.ceil(chaves.length*.1))
+  fila=[...ordem.map(k=>({k,id:k})),...rep.map(k=>({k,id:k+'#2'}))]
+  try{R=JSON.parse(localStorage.getItem('sakr-rotulos|'+pacote))||{}}catch{R={}}
+  if(guardado){
+   if(guardado.pacote!==pacote)throw Error('O progresso carregado é de outro pacote. Escolha a pasta usada naquela vez, ou recarregue a página para começar sem ele.')
+   for(const[k,v]of Object.entries(guardado.respostas))if(!R[k]||R[k].em<v.em)R[k]=v
+  }
+  corpos=[]
+  for(const p of files.keys()){const m=p.match(/^corpos\/([^/]+)\/meta\.json$/);if(m)corpos.push({nome:m[1],...await peca('corpos/'+m[1],true)})}
+  corpos.sort((a,b)=>(b.nome==='CBBEBody')-(a.nome==='CBBEBody')||(a.nome<b.nome?-1:1));corpoRef=corpos[0]
+  $('inicio').hidden=true;$('tela').hidden=false
+  const p=fila.findIndex(x=>!R[x.id]);ir(p<0?0:p)
+ }catch(err){$('erro').textContent=err.message||String(err)}
+ e.target.value=''
+}
+
+// ---------- ficha ----------
+const base=g=>g[1].find(k=>k[1]==='b'&&rasc.sim.includes(k[0]))
+function desenha(){
+ const el=$('ficha');el.textContent=''
+ G.forEach((g,i)=>{
+  const d=document.createElement('details');d.open=aberto.has(i);d.ontoggle=()=>d.open?aberto.add(i):aberto.delete(i)
+  const s=document.createElement('summary');s.textContent=g[0]
+  const m=document.createElement('small');s.append(m);d.append(s)
+  const box=document.createElement('div');d.append(box)
+  let tag=false
+  for(const[id,tipo,nome,def]of g[1]){
+   if(tipo==='t'&&!tag){tag=true;const p=document.createElement('p');p.className='sub';p.dataset.sub=i;box.append(p)}
+   const o=document.createElement('div');o.className='op';o.dataset.id=id;o.dataset.g=i;o.dataset.t=tipo
+   o.innerHTML='<label><input type="checkbox"><span><b></b><small></small></span></label><button type="button" title="Estou em dúvida nesta">?</button>'
+   o.querySelector('b').textContent=nome;o.querySelector('small').textContent=def
+   o.querySelector('input').onchange=e=>marca(g,id,tipo,e.target.checked)
+   const q=o.querySelector('button');q.setAttribute('aria-label','Em dúvida: '+g[0]+' '+nome)
+   q.onclick=()=>{rasc.duvida=troca(rasc.duvida,id);pinta()}
+   box.append(o)
+  }
+  el.append(d)
+ })
+ const f=document.createElement('div');f.className='geral'
+ f.innerHTML='<label><input type="checkbox" id="nada"><span>Nenhuma keyword serve para esta peça</span></label><label><input type="checkbox" id="ruim"><span>A peça aparece quebrada ou incompleta</span></label><label for="nota">Observação (opcional)</label><textarea id="nota"></textarea>'
+ el.append(f)
+ $('nada').onchange=e=>{rasc.nenhuma=e.target.checked;if(rasc.nenhuma)rasc.sim=[];pinta()}
+ $('ruim').onchange=e=>{rasc.quebrada=e.target.checked;pinta()}
+ $('nota').oninput=e=>{rasc.nota=e.target.value;sujo=true}
+ pinta(true)
+}
+const troca=(a,x)=>a.includes(x)?a.filter(y=>y!==x):[...a,x]
+let aberto=new Set(),sujo=false
+function marca(g,id,tipo,on){
+ const ids=g[1].map(k=>k[0])
+ if(tipo==='b'){
+  const b=g[1].filter(k=>k[1]==='b').map(k=>k[0])
+  rasc.sim=rasc.sim.filter(x=>on?!b.includes(x):!ids.includes(x))
+  if(on)rasc.sim.push(id)
+ }else rasc.sim=on?[...rasc.sim,id]:rasc.sim.filter(x=>x!==id)
+ if(on)rasc.nenhuma=false
+ pinta()
+}
+function pinta(limpo){
+ if(!limpo)sujo=true
+ $('aviso').textContent=''
+ for(const o of document.querySelectorAll('.op')){
+  const g=G[o.dataset.g],on=rasc.sim.includes(o.dataset.id),off=o.dataset.t==='t'&&!base(g)
+  o.classList.toggle('sim',on);o.classList.toggle('off',off)
+  const i=o.querySelector('input');i.checked=on;i.disabled=off
+  o.querySelector('button').setAttribute('aria-pressed',rasc.duvida.includes(o.dataset.id))
+ }
+ for(const p of document.querySelectorAll('.sub'))p.textContent=base(G[p.dataset.sub])?'Marque também todas que valem:':'Escolha uma opção acima para liberar estas:'
+ document.querySelectorAll('#ficha details').forEach((d,i)=>d.querySelector('summary small').textContent=G[i][1].filter(k=>rasc.sim.includes(k[0])).map(k=>k[2]).join(', '))
+ $('nada').checked=rasc.nenhuma;$('ruim').checked=rasc.quebrada;if(limpo)$('nota').value=rasc.nota
+}
+function ir(p){
+ pos=Math.max(0,Math.min(fila.length-1,p))
+ const r=R[fila[pos].id];rasc=r?{sim:[...r.sim],duvida:[...r.duvida],nenhuma:r.nenhuma,quebrada:r.quebrada,nota:r.nota}:{sim:[],duvida:[],nenhuma:false,quebrada:false,nota:''}
+ aberto=new Set(G.map((g,i)=>g[1].some(k=>rasc.sim.includes(k[0])||rasc.duvida.includes(k[0]))?i:-1).filter(i=>i>=0))
+ sujo=false;inicioPeca=performance.now();desenha();$('ficha').scrollTop=0
+ const n=fila.filter(x=>R[x.id]).length
+ $('onde').textContent='Peça '+(pos+1)+' de '+fila.length;$('prog').max=fila.length;$('prog').value=n
+ $('prog').title=n+' marcadas';$('ant').disabled=!pos;$('pendente').disabled=n===fila.length
+ mostra()
+}
+function guarda(){
+ if(!rasc.sim.length&&!rasc.nenhuma&&!rasc.quebrada){$('aviso').textContent='Marque alguma opção, ou “Nenhuma keyword serve para esta peça”.';return false}
+ const x=fila[pos],v=R[x.id]
+ R[x.id]={...rasc,segundos:Math.round((v?.segundos||0)+Math.min(900,(performance.now()-inicioPeca)/1000)),em:new Date().toISOString(),posicao:pos+1,corpo:cena?corpoRef.nome:null,revisoes:(v?.revisoes??-1)+1}
+ sujo=false
+ try{localStorage.setItem('sakr-rotulos|'+pacote,JSON.stringify(R))}
+ catch{$('aviso').textContent='O navegador não deixou guardar o progresso. Baixe uma cópia antes de fechar.';return false}
+ return true
+}
+$('salvar').onclick=()=>{
+ if(!guarda())return
+ if(pos<fila.length-1)ir(pos+1)
+ else{ir(pos);const f=fila.filter(x=>!R[x.id]).length;$('aviso').textContent=f?'Esta era a última, mas faltam '+f+'. Use “Ir para a pendente”.':'Todas as peças estão marcadas. Baixe a cópia do progresso.'}
+}
+const sai=p=>{if(sujo&&!confirm('As marcações desta peça não foram salvas. Sair mesmo assim?'))return;ir(p)}
+$('ant').onclick=()=>sai(pos-1)
+$('num').onkeydown=e=>{if(e.key==='Enter'&&e.target.value){const n=+e.target.value;if(n>=1&&n<=fila.length)sai(n-1);e.target.value='';e.target.blur()}}
+$('pendente').onclick=()=>sai(fila.findIndex(x=>!R[x.id]))
+$('baixar').onclick=()=>{
+ const j={formato:'rotulos-sakr-1',sakr:'1.1.2',pacote,total:fila.length,baixadoEm:new Date().toISOString(),respostas:R}
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(j,null,1)],{type:'application/json'}))
+ a.download='rotulos-'+pacote+'-'+Object.keys(R).length+'de'+fila.length+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5e3)
+}
+addEventListener('beforeunload',e=>{if(sujo)e.preventDefault()})
+
+// ---------- 3D ----------
+const cv=$('c'),gl=cv.getContext('webgl2',{antialias:true,alpha:false})
+let recuo=.6,slot33=new Set(),corpos=[],corpoRef,cena,yaw=0,pitch=0,zoom=1,pan=[0,0],verCorpo=true,verTex=true,perto=false,centro=[0,0,70],alt=140,quadro=0,prog,U={}
+if(gl){
+ const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(o));return o}
+ prog=gl.createProgram()
+ gl.attachShader(prog,sh(gl.VERTEX_SHADER,`#version 300 es
+layout(location=0)in vec3 p;layout(location=1)in vec3 n;layout(location=2)in vec2 t;
+uniform vec3 o,c,r,u,f;uniform vec2 s,d;uniform vec4 m;uniform float z;out vec3 N;out vec2 T;
+void main(){vec3 q=p+o-c;N=vec3(dot(n,r),dot(n,u),dot(n,f));T=t*m.zw+m.xy;gl_Position=vec4(dot(q,r)*s.x+d.x,dot(q,u)*s.y+d.y,(dot(q,f)+z)/400.,1.);}`))
+ gl.attachShader(prog,sh(gl.FRAGMENT_SHADER,`#version 300 es
+precision highp float;in vec3 N;in vec2 T;uniform vec4 k;uniform sampler2D A,C;uniform bvec2 h;uniform float w;uniform int modo;out vec4 R;
+void main(){float a=h.x?texture(A,T).r:1.;if(modo==1&&a<w)discard;a=modo==2?a*k.a:1.;if(a<.004)discard;
+vec3 n=normalize(N);if(n.z>0.)n=-n;
+float l=.42+.5*max(0.,dot(n,normalize(vec3(-.45,.55,-.75))))+.2*max(0.,dot(n,normalize(vec3(.8,.1,-.4))));
+vec3 c=h.y?texture(C,T).rgb:k.rgb;R=vec4(c*l,a);}`))
+ gl.linkProgram(prog);if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(prog))
+ for(const n of['o','c','r','u','f','s','d','m','k','A','C','h','w','modo','z'])U[n]=gl.getUniformLocation(prog,n)
+}
+const CORES=[[.33,.47,.6],[.66,.42,.36],[.42,.56,.42],[.7,.6,.36],[.52,.42,.6],[.34,.55,.56],[.62,.46,.54],[.5,.5,.46]],PELE=[.86,.8,.75]
+const ehPele=s=>/(basehuman|skin(?!tight)|femalebody|femalehands)/i.test((s.material||'')+' '+(s.texturePath||''))
+async function tex(f,cor){
+ const b=await createImageBitmap(f,{premultiplyAlpha:'none',colorSpaceConversion:'none'}),t=gl.createTexture()
+ gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,cor?gl.RGB8:gl.R8,cor?gl.RGB:gl.RED,gl.UNSIGNED_BYTE,b)
+ gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);b.close();return t
+}
+const celula=(x,y,z)=>((x/3|0)+64)*65536+((y/3|0)+64)*256+(z/3|0)+64
+// Cada roupa foi modelada sobre uma forma de corpo. Usa a que menos atravessa o tecido, para não mostrar pele onde há pano.
+function atravessa(c,pontos){
+ let n=0,dentro=0;const fundo=[],total=pontos.reduce((a,p)=>a+p.length/3,0),passo=Math.max(1,Math.floor(total/4000))
+ for(const P of pontos)for(let i=0;i<P.length;i+=3*passo){
+  const x=P[i],y=P[i+1],z=P[i+2];let d=9,s=0
+  for(let a=-3;a<=3;a+=3)for(let b=-3;b<=3;b+=3)for(let e=-3;e<=3;e+=3){
+   const g=c.grade.get(celula(x+a,y+b,z+e));if(!g)continue
+   for(let j=0;j<g.length;j+=6){const X=x-g[j],Y=y-g[j+1],Z=z-g[j+2],q=X*X+Y*Y+Z*Z;if(q<d){d=q;s=X*g[j+3]+Y*g[j+4]+Z*g[j+5]}}
+  }
+  if(d<9){n++;if(s<-.05){dentro++;fundo.push(-s)}}
+ }
+ fundo.sort((a,b)=>a-b)
+ // Recuo: cobre 98% do tecido que afunda no corpo.
+ return{parte:n?dentro/n:0,recuo:Math.min(3,Math.max(.6,(fundo[Math.floor(fundo.length*.98)]||0)+.25))}
+}
+async function peca(dir,corpo){
+ const meta=JSON.parse(await files.get(dir+'/meta.json').text()),partes=[];let cor=0
+ const lo=[1e9,1e9,1e9],hi=[-1e9,-1e9,-1e9],grade=corpo?new Map():null,pontos=[]
+ for(const s of meta.shapes){
+  const V=s.vertexCount,T=s.triangleCount,f=files.get(dir+'/shape_'+s.index+'.bin')
+  if(!f||f.size!==V*56+T*12)throw Error('Arquivo de forma ausente ou com tamanho errado.')
+  const b=await f.arrayBuffer(),ps=new Float32Array(b,0,V*3),of=s.bindOffset||[0,0,0]
+  const pele=corpo||ehPele(s),l=[1e9,1e9,1e9],g=[-1e9,-1e9,-1e9]
+  for(let i=0;i<ps.length;i++){const a=i%3,x=ps[i]+of[a];if(x<l[a])l[a]=x;if(x>g[a])g[a]=x}
+  const P=new Float32Array(ps.length);for(let i=0;i<ps.length;i++)P[i]=ps[i]+of[i%3]
+  if(corpo){const ns=new Float32Array(b,V*12,V*3);for(let i=0;i<V;i++){const q=celula(P[i*3],P[i*3+1],P[i*3+2]);let c=grade.get(q);if(!c)grade.set(q,c=[]);c.push(P[i*3],P[i*3+1],P[i*3+2],ns[i*3],ns[i*3+1],ns[i*3+2])}}
+  else if(!pele)pontos.push(P)
+  if(!pele)for(let a=0;a<3;a++){lo[a]=Math.min(lo[a],l[a]);hi[a]=Math.max(hi[a],g[a])}
+  const p={n:T*3,of,pele,l,g,cor:pele?PELE:CORES[cor++%CORES.length],alfa:s.materialAlpha??1,modo:pele?0:s.alphaBlend?2:s.alphaTest?1:0,corte:(s.alphaThreshold??128)/255,m:[...(s.uvOffset||[0,0]),...(s.uvScale||[1,1])]}
+  const nr=new Float32Array(b,V*12,V*3)
+  if(V&&!(Math.abs(nr[0])<=2)){ // NIF sem normais: calcula pelas faces.
+   nr.fill(0);const F=new Uint32Array(b,V*56,T*3)
+   for(let i=0;i<F.length;i+=3){const[A,B,C]=[F[i]*3,F[i+1]*3,F[i+2]*3],u=[0,1,2].map(a=>ps[B+a]-ps[A+a]),w=[0,1,2].map(a=>ps[C+a]-ps[A+a])
+    const c=[u[1]*w[2]-u[2]*w[1],u[2]*w[0]-u[0]*w[2],u[0]*w[1]-u[1]*w[0]];for(const q of[A,B,C])for(let a=0;a<3;a++)nr[q+a]+=c[a]}
+  }
+  p.vao=gl.createVertexArray();gl.bindVertexArray(p.vao);p.bufs=[gl.createBuffer(),gl.createBuffer()]
+  gl.bindBuffer(gl.ARRAY_BUFFER,p.bufs[0]);gl.bufferData(gl.ARRAY_BUFFER,new Uint8Array(b,0,V*32),gl.STATIC_DRAW)
+  ;[[0,3,0],[1,3,V*12],[2,2,V*24]].forEach(([i,n,o])=>{gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,n,gl.FLOAT,false,0,o)})
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,p.bufs[1]);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint8Array(b,V*56,T*12),gl.STATIC_DRAW);gl.bindVertexArray(null)
+  const a=files.get(dir+'/alpha_'+s.index+'.png'),c=files.get(dir+'/color_'+s.index+'.jpg')
+  if(a&&!pele)p.A=await tex(a);if(c&&!pele)p.C=await tex(c,true)
+  partes.push(p)
+ }
+ // Peça que já traz o corpo inteiro dispensa o de referência, que ficaria com o pé em outra posição.
+ const corpoProprio=!corpo&&partes.some(p=>p.pele&&p.g[2]-p.l[2]>90)
+ return{partes,lo,hi,corpoProprio,grade,pontos}
+}
+function solta(c){if(c)for(const p of c.partes){gl.deleteVertexArray(p.vao);p.bufs.forEach(b=>gl.deleteBuffer(b));if(p.A)gl.deleteTexture(p.A);if(p.C)gl.deleteTexture(p.C)}}
+async function mostra(){
+ const t=++token;cv.dataset.pronta='';$('espera').textContent='Carregando…'
+ if(!gl){$('espera').textContent='Este navegador está sem WebGL 2. Abra no Chrome ou no Edge com aceleração de hardware ligada.';return}
+ const velha=cena;cena=null;pede()
+ try{const n=await peca(fila[pos].k);solta(velha);if(t!==token){solta(n);return}cena=n;n.corpoProprio||=slot33.has(fila[pos].k)
+  const v=corpos.map(c=>atravessa(c,n.pontos));n.pontos=null
+  corpoRef=corpos[0];let menor=v[0];corpos.forEach((c,i)=>{if(v[i].parte<menor.parte-.01){menor=v[i];corpoRef=c}});recuo=menor.recuo
+  $('espera').textContent='';yaw=pitch=0;enquadra();cv.dataset.pronta=pos+1}
+ catch(err){if(t===token)$('espera').textContent='Não consegui abrir esta peça. '+err.message+' Marque “A peça aparece quebrada” e siga.'}
+}
+function enquadra(){
+ zoom=1;pan=[0,0];const c=cena,vazia=!c||c.hi[2]<c.lo[2],b=corpoRef.partes.reduce((a,p)=>[Math.min(a[0],p.l[2]),Math.max(a[1],p.g[2])],[1e9,-1e9])
+ const l=vazia||!perto?Math.min(b[0],vazia?b[0]:c.lo[2]):c.lo[2],h=vazia||!perto?Math.max(b[1],vazia?b[1]:c.hi[2]):c.hi[2]
+ centro=[perto&&!vazia?(c.lo[0]+c.hi[0])/2:0,perto&&!vazia?(c.lo[1]+c.hi[1])/2:0,(l+h)/2]
+ alt=Math.max(h-l,perto&&!vazia?Math.hypot(c.hi[0]-c.lo[0],c.hi[1]-c.lo[1]):0,12)*1.18;pede()
+}
+const pede=()=>{if(!quadro)quadro=requestAnimationFrame(pintaQuadro)}
+function pintaQuadro(){
+ quadro=0;if(!gl)return
+ const q=cv.getBoundingClientRect(),e=Math.min(2,devicePixelRatio),W=Math.max(1,Math.round(q.width*e)),H=Math.max(1,Math.round(q.height*e))
+ if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}
+ gl.viewport(0,0,W,H);gl.clearColor(.545,.58,.604,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);if(!cena)return
+ const a=yaw*Math.PI/180,b=pitch*Math.PI/180,C=Math.cos(a),S=Math.sin(a),P=Math.sin(b),Q=Math.cos(b)
+ gl.useProgram(prog)
+ // Frente do personagem em +Y: a câmera olha para -Y quando yaw = 0.
+ gl.uniform3f(U.r,-C,-S,0);gl.uniform3f(U.u,-S*P,C*P,Q);gl.uniform3f(U.f,S*Q,-C*Q,P)
+ gl.uniform3fv(U.c,centro);const sy=2*zoom/alt;gl.uniform2f(U.s,sy*H/W,sy);gl.uniform2f(U.d,pan[0]*2/q.width,-pan[1]*2/q.height)
+ gl.uniform1i(U.A,0);gl.uniform1i(U.C,1);gl.enable(gl.DEPTH_TEST);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA)
+ const L=[...(verCorpo&&!cena.corpoProprio?corpoRef.partes:[]),...cena.partes.filter(p=>verCorpo||!p.pele)]
+ const uma=p=>{
+  gl.uniform3fv(U.o,p.of);gl.uniform1f(U.z,p.pele?cena.corpoProprio?.6:recuo:0)
+  gl.uniform4f(U.k,...p.cor,p.alfa);gl.uniform4fv(U.m,p.m);gl.uniform1f(U.w,p.corte);gl.uniform1i(U.modo,p.modo)
+  gl.uniform2i(U.h,p.A?1:0,verTex&&p.C?1:0);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,p.A||null);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,p.C||null)
+  gl.bindVertexArray(p.vao);gl.drawElements(gl.TRIANGLES,p.n,gl.UNSIGNED_INT,0)
+ }
+ gl.disable(gl.BLEND);gl.depthMask(true);L.filter(p=>p.modo<2).forEach(uma)
+ gl.enable(gl.BLEND);gl.depthMask(false);L.filter(p=>p.modo===2).forEach(uma);gl.depthMask(true);gl.bindVertexArray(null)
+}
+let pega=null
+cv.oncontextmenu=e=>e.preventDefault()
+cv.onpointerdown=e=>{pega=[e.clientX,e.clientY,e.button===2||e.shiftKey];cv.setPointerCapture(e.pointerId)}
+cv.onpointermove=e=>{if(!pega)return;const dx=e.clientX-pega[0],dy=e.clientY-pega[1];pega[0]=e.clientX;pega[1]=e.clientY
+ if(pega[2])pan=[pan[0]+dx,pan[1]+dy];else{yaw-=dx*.45;pitch=Math.max(-89,Math.min(89,pitch-dy*.45))}pede()}
+cv.onpointerup=cv.onpointercancel=()=>pega=null
+cv.addEventListener('wheel',e=>{e.preventDefault();const k=Math.exp(-e.deltaY*.0012),n=Math.max(.5,Math.min(14,zoom*k)),r=n/zoom,q=cv.getBoundingClientRect(),x=e.clientX-q.left-q.width/2,y=e.clientY-q.top-q.height/2
+ pan=[x-(x-pan[0])*r,y-(y-pan[1])*r];zoom=n;pede()},{passive:false})
+for(const b of document.querySelectorAll('[data-v]'))b.onclick=()=>{[yaw,pitch]=b.dataset.v.split(',').map(Number);pede()}
+$('bcorpo').onclick=e=>{verCorpo=!verCorpo;e.target.setAttribute('aria-pressed',verCorpo);pede()}
+$('btex').onclick=e=>{verTex=!verTex;e.target.setAttribute('aria-pressed',verTex);pede()}
+$('bperto').setAttribute('aria-pressed',false);$('bperto').onclick=e=>{perto=!perto;e.target.setAttribute('aria-pressed',perto);enquadra()}
+new ResizeObserver(pede).observe(cv)
+</script>

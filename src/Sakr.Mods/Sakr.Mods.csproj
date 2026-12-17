@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <InternalsVisibleTo Include="Sakr.Tests" />
+    <ProjectReference Include="../Anatomy.Formats/Anatomy.Formats.csproj" />
+    <ProjectReference Include="../Anatomy.GameData/Anatomy.GameData.csproj" />
+    <ProjectReference Include="../Sakr.Project/Sakr.Project.csproj" />
+  </ItemGroup>
+</Project>
