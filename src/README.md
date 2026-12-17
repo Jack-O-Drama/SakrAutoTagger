@@ -93,6 +93,12 @@ SakrAutoTagger [pasta do pacote]
 SakrAutoTagger --teste <saída> <pasta do pacote> [--mods <pasta de mods>] <código da roupa>...
 ```
 
+### Corpos de referência
+
+As medidas são feitas sobre três formas do CBBE. `ReferenceBodies`, em `Sakr.Mods`, monta as três a partir de `Tools/BodySlide/ShapeData/CBBE` da própria pessoa: a malha sem slider, o preset CBBE Curvy na malha reduzida e a forma em que a ASA foi feita. No código ficam só os números dos sliders. Com o CBBE conhecido, o resultado é igual ao dos corpos da calibração: em 1.461 roupas, nenhuma sugestão mudou. O corpo do 3BBB saiu, porque é a mesma forma do CBBE sem slider.
+
+Os corpos ficam em `%LOCALAPPDATA%\SAKR Auto Tagger\referencia` e só são montados se faltarem.
+
 ### Patch do RobCo
 
 Só roupa aprovada entra. Cada uma é conferida contra os mods ligados no Mod Organizer 2, que o programa apenas lê: o plugin existe, o ID é de uma roupa criada por ele e ainda não há patch do SAKR para ela.

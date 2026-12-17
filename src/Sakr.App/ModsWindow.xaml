@@ -10,6 +10,12 @@
                 </StackPanel>
             </CheckBox>
         </DataTemplate>
+        <DataTemplate x:Key="InstanceLine">
+            <StackPanel ToolTip="{Binding Base}">
+                <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" />
+                <TextBlock Text="{Binding Base}" Foreground="{StaticResource Soft}" FontSize="12.5" Margin="0,2,0,0" TextTrimming="CharacterEllipsis" />
+            </StackPanel>
+        </DataTemplate>
         <DataTemplate x:Key="ProfileLine">
             <TextBlock Text="{Binding}" TextTrimming="CharacterEllipsis" />
         </DataTemplate>
@@ -33,6 +39,14 @@
                 <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
             <DockPanel>
+                <!-- Só aparece para quem tem mais de um Mod Organizer com Fallout 4. -->
+                <StackPanel x:Name="InstancePanel" DockPanel.Dock="Top" Margin="0,0,0,12" Visibility="Collapsed">
+                    <TextBlock Text="Mod Organizer" FontSize="16" FontWeight="SemiBold" Margin="0,4,0,14" />
+                    <Border Background="{StaticResource Panel}" CornerRadius="4">
+                        <ListBox x:Name="Instances" ItemTemplate="{StaticResource InstanceLine}" SelectionChanged="OnInstance" MaxHeight="190" Background="Transparent" Foreground="{StaticResource Ink}" BorderThickness="0"
+                                 Padding="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled" AutomationProperties.Name="Instalações do Mod Organizer" />
+                    </Border>
+                </StackPanel>
                 <TextBlock DockPanel.Dock="Top" Text="Perfil" FontSize="16" FontWeight="SemiBold" Margin="0,4,0,14" />
                 <Button DockPanel.Dock="Bottom" Content="Ler de novo" Click="OnReload" Margin="0,10,0,0" HorizontalAlignment="Left" ToolTip="Use depois de ligar, desligar ou instalar mods no Mod Organizer." />
                 <Border Background="{StaticResource Panel}" CornerRadius="4">

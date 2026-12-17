@@ -28,7 +28,9 @@ Os dois usam o mesmo nome de arquivo, mas os códigos das keywords mudaram de um
 
 Em desenvolvimento, feito para o **Fallout 4 OG 1.10.163**. Ainda não há instalador.
 
-**Para abrir os mods pela primeira vez, o programa precisa dos corpos de referência do CBBE**, que não estão neste repositório porque são de outro autor. Eles saem do seu próprio CBBE com o `Sakr.Cli`, e esse passo ainda é manual.
+**Você precisa do CBBE com os arquivos do BodySlide.** O programa mede as roupas sobre o corpo dele e, na primeira vez, monta sozinho o que precisa a partir da sua cópia. O CBBE pode estar desligado no Mod Organizer. Nenhum corpo vem neste repositório, porque são de outro autor.
+
+Só funciona com o **Mod Organizer 2**. Roupas feitas para o Fusion Girl ou outro corpo abrem, mas as sugestões não foram testadas nelas.
 
 As sugestões erram. As avaliações, com os limites de cada uma, estão em [`docs/avaliacoes`](docs/avaliacoes).
 

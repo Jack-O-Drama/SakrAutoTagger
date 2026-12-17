@@ -24,6 +24,9 @@ internal static class SelfTest
     /// <summary>Abre as roupas direto do Mod Organizer e compara com as do pacote.</summary>
     public static void RunMods(string output, string organizer, string profile, string package) => Guard(output, log => ModSteps(output, organizer, profile, package, log));
 
+    /// <summary>Como no computador de quem nunca usou o programa: sem preferências, sem pacote e sem corpos guardados.</summary>
+    public static void RunFirst(string output, string[] plugins) => Guard(output, log => FirstSteps(output, plugins, log));
+
     internal static async void Guard(string output, Func<Dictionary<string, object?>, Task> steps)
     {
         int exit = 1;
@@ -137,6 +140,41 @@ internal static class SelfTest
         using var journal = new Sakr.Review.ReviewJournal(Path.Combine(Settings.Home, "decisoes.jsonl"));
         log["decisoesGuardadas"] = new { valendo = journal.Current.Count, ilegiveis = journal.Unreadable };
         log["cacheGuardado"] = File.Exists(Path.Combine(Settings.Home, "analises.json"));
+    }
+
+    private static async Task FirstSteps(string output, string[] plugins, Dictionary<string, object?> log)
+    {
+        // 1. O Mod Organizer é achado sem ninguém apontar.
+        log["instancias"] = Anatomy.GameData.Mo2Instance.Installed().Select(instance => $"{instance.Title} em {instance.Base}");
+        var window = new MainWindow(null);
+        window.Show();
+        await Idle();
+        Photograph(window, output, "p0-inicio");
+        var clock = Stopwatch.StartNew();
+        var choosing = new ModsWindow([], null);
+        choosing.Show();
+        while (choosing.Catalog is null && clock.Elapsed < TimeSpan.FromMinutes(3)) await Task.Delay(200);
+        if (choosing.Catalog is not { } catalog) throw new InvalidOperationException("O Mod Organizer não foi lido: " + choosing.Explanation.Text + " " + choosing.Status.Text);
+        await Idle();
+        Photograph(choosing, output, "p1-mods");
+        choosing.Close();
+        string[] chosen = plugins.Length > 0 ? plugins : [.. catalog.Mods.Select(mod => mod.Plugin)];
+
+        // 2. Os corpos são montados do CBBE antes da primeira roupa.
+        log["cbbe"] = Sakr.Mods.ReferenceBodies.Find(catalog.Instance, catalog.Profile).Select(source => source.Folder);
+        clock.Restart();
+        await window.OpenModsAsync(catalog, chosen);
+        if (window.Rows.Count == 0) throw new InvalidOperationException("As roupas não abriram: " + window.WelcomeNotice.Text);
+        log["abrirSegundos"] = Math.Round(clock.Elapsed.TotalSeconds, 1);
+        log["corpos"] = Directory.GetDirectories(Path.Combine(Settings.Home, "referencia", "corpos")).ToDictionary(folder => Path.GetFileName(folder),
+            folder => Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(File.ReadAllBytes(Path.Combine(folder, "shape_0.bin")))));
+        while (window.Done < window.Rows.Count && clock.Elapsed < TimeSpan.FromMinutes(25)) await Task.Delay(300);
+        log["analise"] = new { roupas = window.Rows.Count, prontas = window.Done, comProblema = window.Rows.Count(row => row.Failure is not null), segundos = Math.Round(clock.Elapsed.TotalSeconds, 1) };
+        if (window.Rows.FirstOrDefault(row => row.Analysis is not null) is { } first) await Display(window, first);
+        Photograph(window, output, "p2-aberto");
+        File.WriteAllText(Path.Combine(output, "sugestoes.json"), JsonSerializer.Serialize(window.Rows.Where(row => row.Analysis is not null).DistinctBy(row => row.Garment.Key)
+            .ToDictionary(row => row.Garment.Key, row => string.Join(' ', row.Suggested.Names))));
+        window.Close();
     }
 
     private static async Task ModSteps(string output, string organizer, string profile, string package, Dictionary<string, object?> log)

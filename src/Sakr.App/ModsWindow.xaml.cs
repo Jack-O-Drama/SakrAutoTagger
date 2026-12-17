@@ -34,6 +34,7 @@ public partial class ModsWindow : Window
 {
     private readonly IReadOnlySet<string> _known;
     private Mo2Instance? _instance;
+    private List<Mo2Instance> _installed = [];
     private CancellationTokenSource? _reading;
     private IReadOnlyList<ModChoice> _choices = [];
     private ICollectionView? _view;
@@ -54,9 +55,10 @@ public partial class ModsWindow : Window
         Loaded += (_, _) =>
         {
             var settings = Settings.Load();
+            _installed = [.. Mo2Instance.Installed()];
             if (open is not null) { Catalog = open; OpenInstance(open.Instance, open.Profile); Fill(open); }
             else if ((settings.Organizer ?? settings.ModsFolder) is { } folder && Directory.Exists(folder)) TryOpen(folder);
-            else if (Mo2Instance.Installed() is [var first, ..]) OpenInstance(first, first.Selected);
+            else if (_installed is [var first, ..]) OpenInstance(first, first.Selected);
         };
     }
 
@@ -86,6 +88,10 @@ public partial class ModsWindow : Window
     {
         _instance = instance;
         Explain();
+        if (_installed.FindIndex(other => string.Equals(other.Root, instance.Root, StringComparison.OrdinalIgnoreCase)) is var known && known < 0) { _installed.Add(instance); known = _installed.Count - 1; }
+        InstancePanel.Visibility = _installed.Count > 1 ? Visibility.Visible : Visibility.Collapsed;
+        Instances.ItemsSource = _installed.ToArray();
+        Instances.SelectedIndex = known;
         Profiles.ItemsSource = instance.Names;
         Profiles.SelectedItem = profile;
         if (profile is null) Status.Text = "Escolha um perfil.";
@@ -115,6 +121,16 @@ public partial class ModsWindow : Window
         }
         catch (OperationCanceledException) { }
         catch (Exception failure) when (failure is InvalidDataException or IOException or UnauthorizedAccessException) { if (_reading == reading) Status.Text = "Não consegui ler esse perfil. " + failure.Message; }
+    }
+
+    private void OnInstance(object sender, SelectionChangedEventArgs e)
+    {
+        if (Instances.SelectedItem is not Mo2Instance chosen || string.Equals(chosen.Root, _instance?.Root, StringComparison.OrdinalIgnoreCase)) return;
+        // Dois Mod Organizer podem ter um perfil de mesmo nome: sem limpar, o segundo não seria lido.
+        _reading?.Cancel();
+        Fill(null);
+        Profiles.ItemsSource = null;
+        OpenInstance(chosen, chosen.Selected ?? chosen.Names[0]);
     }
 
     private void Fill(ModCatalog? catalog)

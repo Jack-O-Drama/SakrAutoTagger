@@ -91,6 +91,8 @@ public partial class MainWindow : Window
     private async void OnLoaded(object sender, RoutedEventArgs e)
     {
         ShowSakr();
+        // Só quem já abriu um pacote de roupas sabe o que é um. Para os outros, o botão só confundiria.
+        OpenButton.Visibility = OpenOther.Visibility = _firstFolder is null && Settings.Load().LastFolder is null ? Visibility.Collapsed : Visibility.Visible;
         OpenModsButton.Focus();
         if (_firstFolder is { } folder) await OpenAsync(folder);
         else if (Settings.Load() is { OpensMods: true, Organizer: { } organizer, Profile: { } profile, Plugins: { Length: > 0 } plugins }) await ReopenModsAsync(organizer, profile, plugins);
@@ -122,21 +124,53 @@ public partial class MainWindow : Window
     }, settings => settings with { LastFolder = Path.GetFullPath(folder), OpensMods = false });
 
     /// <param name="plugins">Mods escolhidos.</param>
-    internal Task OpenModsAsync(ModCatalog catalog, IReadOnlyCollection<string> plugins)
+    internal async Task OpenModsAsync(ModCatalog catalog, IReadOnlyCollection<string> plugins)
     {
+        if (!await HasBodiesAsync(catalog)) return;
         // O caderno de decisões é desta thread: o que a outra precisa vai copiado.
         OpenJournal();
         (string, string)[] decided = [.. _journal?.Current.Select(d => (d.Garment, d.Fingerprint)) ?? []];
         string? package = Settings.Load().LastFolder;
-        return OpenAsync("Preparando as roupas…", memo =>
+        await OpenAsync("Preparando as roupas…", memo =>
         {
-            if (package is not null) PackageLegacy.KeepBodies(package, BodiesFolder);
-            if (!PackageLegacy.HasBodies(BodiesFolder))
-                throw new InvalidDataException("Faltam os corpos de referência. Abra uma vez a pasta de roupas que você já usava, e o programa guarda uma cópia deles.");
             var analyzer = new Analyzer(BodiesFolder);
             if (package is not null) PackageLegacy.Translate(package, decided, memo, analyzer.Skin);
             return (catalog.Choose(plugins, memo), analyzer);
         }, settings => settings with { Organizer = catalog.Instance.Root, Profile = catalog.Profile, Plugins = [.. plugins], ModsFolder = catalog.Instance.Mods, OpensMods = true });
+    }
+
+    /// Sem os corpos de referência não há como medir. Na primeira vez, eles são montados do CBBE da própria pessoa.
+    private async Task<bool> HasBodiesAsync(ModCatalog catalog)
+    {
+        string? package = Settings.Load().LastFolder;
+        if (package is not null) await Task.Run(() => { try { PackageLegacy.KeepBodies(package, BodiesFolder); } catch (Exception e) when (e is IOException or UnauthorizedAccessException) { } });
+        if (PackageLegacy.HasBodies(BodiesFolder)) return true;
+        (OpenButton.IsEnabled, OpenModsButton.IsEnabled, OpenOther.IsEnabled, OpenOtherMods.IsEnabled) = (false, false, false, false);
+        WelcomeNotice.Text = "Primeira vez: preparando os corpos de medida a partir do seu CBBE…";
+        try
+        {
+            for (string? chosen = null; ;)
+            {
+                string problem;
+                try
+                {
+                    await Task.Run(() => ReferenceBodies.Build(chosen is null ? ReferenceBodies.Find(catalog.Instance, catalog.Profile) : ReferenceBodies.Find(chosen), BodiesFolder));
+                    return true;
+                }
+                catch (Exception e) when (e is InvalidDataException or IOException or UnauthorizedAccessException) { problem = e.Message; }
+                WelcomeNotice.Text = "Falta o CBBE para medir as roupas.";
+                var answer = MessageBox.Show(this, $"{problem}\n\nO programa mede cada roupa sobre o corpo do CBBE, e usa os arquivos que vêm com ele para o BodySlide. Ele não precisa estar ligado: serve a pasta do mod ou a de um download já extraído.\n\nQuer mostrar onde ele está?",
+                    Title, MessageBoxButton.OKCancel, MessageBoxImage.Information);
+                var dialog = new OpenFolderDialog { Title = "Escolha a pasta do CBBE", InitialDirectory = chosen ?? catalog.Instance.Mods };
+                if (answer != MessageBoxResult.OK || dialog.ShowDialog(this) != true)
+                {
+                    WelcomeNotice.Text = "As roupas não foram abertas, porque falta o CBBE. Instale o CBBE com os arquivos do BodySlide e abra os mods de novo.";
+                    return false;
+                }
+                chosen = dialog.FolderName;
+            }
+        }
+        finally { (OpenButton.IsEnabled, OpenModsButton.IsEnabled, OpenOther.IsEnabled, OpenOtherMods.IsEnabled) = (true, true, true, true); }
     }
 
     private async Task ReopenModsAsync(string organizer, string profile, string[] plugins)

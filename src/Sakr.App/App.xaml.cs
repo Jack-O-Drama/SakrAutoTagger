@@ -25,6 +25,13 @@ public partial class App : Application
             SelfTest.RunMods(target, organizer, profile, known);
             return;
         }
+        // Uso: SakrAutoTagger --primeira-vez <saída> [mods...]
+        if (e.Args is ["--primeira-vez", var fresh, .. var wanted])
+        {
+            ShutdownMode = ShutdownMode.OnExplicitShutdown;
+            SelfTest.RunFirst(fresh, wanted);
+            return;
+        }
         // Uso: SakrAutoTagger --teste-lote <saída> <Mod Organizer> <perfil> <pacote>
         if (e.Args is ["--teste-lote", var sheet, var mo2, var which, var bodies])
         {

@@ -83,6 +83,20 @@ public sealed class ModsTests
         }
     }
 
+    /// Uma portátil não fica na pasta das globais. O Mod Organizer deixa o endereço dela no registro de links do Nexus.
+    public void FindsAPortableInstanceThroughTheNexusHandler()
+    {
+        using var portable = new FakeOrganizer();
+        string globals = Path.Combine(portable.Root, "globais");
+        Directory.CreateDirectory(globals);
+        string At(string folder) => Path.Combine(folder, "ModOrganizer.exe").Replace("\\", "\\\\");
+        File.WriteAllText(Path.Combine(globals, "nxmhandler.ini"), $"[handlers]\nsize=3\n1\\games=fallout4\n1\\executable={At(portable.Root)}\n2\\executable={At(Path.Combine(portable.Root, "sumiu"))}\n3\\executable={At(portable.Root)}\n");
+        var found = Mo2Instance.Installed(globals);
+        Check.Equal($"1|{portable.Root}|{Path.GetFileName(portable.Root)}", $"{found.Count}|{found[0].Root}|{found[0].Title}", "uma vez só, com o nome da pasta");
+        File.WriteAllText(Path.Combine(globals, "nxmhandler.ini"), "estragado");
+        Check.Equal(0, Mo2Instance.Installed(globals).Count, "registro estragado não atrapalha");
+    }
+
     public void TellsTheGameFromTheMods()
     {
         foreach (string plugin in new[] { "Fallout4.esm", "DLCCoast.esm", "ccBGSFO4001-PipBoy(Black).esl", "ccOTMFO4001-Remnants.esl" }) Check.True(ModCatalog.IsGame(plugin), plugin);
@@ -161,5 +175,49 @@ public sealed class ColorTests
         var palette = new ColorImage(2, 2, [10, 10, 10, 255, 20, 20, 20, 255, 30, 30, 30, 255, 40, 40, 40, 255]);
         var painted = DdsColorReader.Palette(new(2, 1, [1, 0, 2, 9, 3, 255, 4, 8]), palette, 1);
         Check.Equal("30,30,30,9,40,40,40,8", string.Join(',', painted.Bgra), "linha de baixo, pontas, alfa mantido");
+    }
+}
+
+public sealed class ReferenceBodiesTests
+{
+    private static string Cbbe(string mod, string text = "não é uma malha")
+    {
+        string folder = Path.Combine(mod, "Tools", "BodySlide", "ShapeData", "CBBE");
+        Directory.CreateDirectory(folder);
+        foreach (string file in new[] { "CBBEBody.nif", "CBBEBody.osd", "CBBEBodyReduced.nif", "CBBEBodyReduced.osd" }) File.WriteAllText(Path.Combine(folder, file), text);
+        return folder;
+    }
+
+    public void FindsTheBodyEvenInAModThatIsOff()
+    {
+        using var organizer = new FakeOrganizer();
+        var instance = Mo2Instance.Open(organizer.Root);
+        Check.Equal(0, ReferenceBodies.Find(instance, "Padrão").Count, "sem CBBE");
+        string off = Cbbe(Path.Combine(organizer.Root, "mods", "Desligado")), on = Cbbe(Path.Combine(organizer.Root, "mods", "Roupas")), game = Cbbe(instance.GameData);
+        Check.Equal(string.Join('|', on, off, game), string.Join('|', ReferenceBodies.Find(instance, "Padrão").Select(source => source.Folder)), "o ligado primeiro");
+        File.Delete(Path.Combine(on, "CBBEBodyReduced.osd"));
+        Check.Equal(2, ReferenceBodies.Find(instance, "Padrão").Count, "faltando um arquivo, não serve");
+
+        string download = Path.Combine(organizer.Root, "baixado", "CBBE", "00 Principal"), inside = Cbbe(download);
+        foreach (string folder in new[] { download, Path.Combine(organizer.Root, "baixado"), inside })
+            Check.Equal(inside, ReferenceBodies.Find(folder).Single().Folder, "pasta escolhida: " + folder);
+    }
+
+    public void ABadBodyIsRefusedAndNothingIsLeftBehind()
+    {
+        using var organizer = new FakeOrganizer();
+        string home = Path.Combine(organizer.Root, "programa", "referencia"), bad = Cbbe(Path.Combine(organizer.Root, "mods", "Roupas"));
+        Check.Throws<InvalidDataException>(() => ReferenceBodies.Build([new(bad)], home), "arquivo estragado");
+        Check.Throws<InvalidDataException>(() => ReferenceBodies.Build([], home), "nenhum");
+        Check.True(!Directory.Exists(home) && !Directory.Exists(home + ".tmp"), "sem restos");
+    }
+
+    public void ReadsTheSlidersOfBodySlide()
+    {
+        byte[] Number(float value) => BitConverter.GetBytes(value);
+        byte[] file = [.. "\0DSO"u8, 1, 0, 0, 0, 2, 0, 0, 0, 4, .. "Coxa"u8, 2, 0, 5, 0, .. Number(1), .. Number(2), .. Number(3), 9, 0, .. Number(0), .. Number(-1), .. Number(.5f), 5, .. "Vazio"u8, 0, 0];
+        var sliders = Anatomy.Formats.OsdReader.Read(file);
+        Check.Equal("5,9|3|-1|0", $"{string.Join(',', sliders["coxa"].Vertices)}|{sliders["Coxa"].Moves[0].Z}|{sliders["Coxa"].Moves[1].Y}|{sliders["Vazio"].Vertices.Length}", "sliders");
+        for (int size = 0; size < file.Length; size += 7) Check.Throws<InvalidDataException>(() => Anatomy.Formats.OsdReader.Read(file[..size]), $"cortado em {size}");
     }
 }

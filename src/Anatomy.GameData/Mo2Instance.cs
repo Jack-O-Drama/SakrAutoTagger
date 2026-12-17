@@ -13,6 +13,9 @@ public sealed record Mo2Instance(string Root, string Base, string Mods, string O
     /// Onde o Mod Organizer guarda as instâncias globais, uma pasta para cada.
     private static string Globals => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ModOrganizer");
 
+    /// <summary>Nome da instância, para escolher entre várias. Numa portátil, é o da pasta dela.</summary>
+    public string Title => Path.GetFileName(Path.TrimEndingDirectorySeparator(Root));
+
     public string ProfilePath(string name) => Path.Combine(Profiles, name);
 
     /// <param name="folder">A pasta da instância, a dos mods ou qualquer uma dentro delas.</param>
@@ -28,13 +31,13 @@ public sealed record Mo2Instance(string Root, string Base, string Mods, string O
             ?? throw new InvalidDataException("Nenhum Mod Organizer 2 usa essa pasta. Escolha a que tem “mods” e “profiles” dentro.");
     }
 
-    /// <summary>As instâncias globais de Fallout 4 deste usuário.</summary>
+    /// <summary>As instâncias de Fallout 4 deste usuário: as globais e as portáteis que o Mod Organizer registrou para abrir links do Nexus.</summary>
     public static IReadOnlyList<Mo2Instance> Installed(string? globals = null)
     {
         var found = new List<Mo2Instance>();
         globals ??= Globals;
         if (!Directory.Exists(globals)) return found;
-        foreach (string root in Directory.GetDirectories(globals).Order(StringComparer.OrdinalIgnoreCase))
+        foreach (string root in Directory.GetDirectories(globals).Order(StringComparer.OrdinalIgnoreCase).Concat(Portable(Path.Combine(globals, "nxmhandler.ini"))).Distinct(StringComparer.OrdinalIgnoreCase))
         {
             string file = Path.Combine(root, "ModOrganizer.ini");
             // Uma instância de outro jogo ou estragada não impede de achar a certa.
@@ -42,6 +45,17 @@ public sealed record Mo2Instance(string Root, string Base, string Mods, string O
             catch (Exception e) when (e is InvalidDataException or IOException or UnauthorizedAccessException or ArgumentException) { }
         }
         return found;
+    }
+
+    /// Pastas de onde um ModOrganizer.exe já foi usado. As que sumiram ou não têm instância dentro ficam de fora depois.
+    private static string[] Portable(string handlers)
+    {
+        try
+        {
+            return !File.Exists(handlers) ? [] : [.. Settings(handlers).Values.Where(value => Path.GetFileName(value.Replace('\\', '/')).Equals("ModOrganizer.exe", StringComparison.OrdinalIgnoreCase))
+                .Select(value => Path.GetDirectoryName(Path.GetFullPath(value))).OfType<string>()];
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException) { return []; }
     }
 
     private static Mo2Instance Read(string root)
