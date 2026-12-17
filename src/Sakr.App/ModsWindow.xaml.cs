@@ -9,6 +9,7 @@ using System.Windows.Interop;
 using Anatomy.GameData;
 using Microsoft.Win32;
 using Sakr.Mods;
+using static Sakr.Words.Language;
 
 namespace Sakr.App;
 
@@ -21,7 +22,7 @@ public sealed class ModChoice(ModGroup mod) : INotifyPropertyChanged
 
     public ModGroup Mod { get; } = mod;
     public string Plugin => Mod.Plugin;
-    public string Detail => (Mod.Garments == 1 ? "1 roupa" : $"{Mod.Garments} roupas") + (Mod.IsGame ? ", do próprio jogo" : Mod.Folder.Length > 0 ? $", em {(Mod.Folder == "[Data]" ? "pasta do jogo" : Mod.Folder)}" : "");
+    public string Detail => (Mod.Garments == 1 ? L("1 roupa", "1 outfit") : L($"{Mod.Garments} roupas", $"{Mod.Garments} outfits")) + (Mod.IsGame ? L(", do próprio jogo", ", from the game itself") : Mod.Folder.Length > 0 ? L(", em ", ", in ") + (Mod.Folder == "[Data]" ? L("pasta do jogo", "the game folder") : Mod.Folder) : "");
     public bool IsChosen
     {
         get => _chosen;
@@ -63,12 +64,12 @@ public partial class ModsWindow : Window
     }
 
     private void Explain() => Explanation.Text = _instance is null
-        ? "Escolha a pasta do seu Mod Organizer 2. É a que tem as pastas “mods” e “profiles” dentro."
-        : $"Mod Organizer em {_instance.Base}. O programa só lê: nada ali é alterado.";
+        ? L("Escolha a pasta do seu Mod Organizer 2. É a que tem as pastas “mods” e “profiles” dentro.", "Choose your Mod Organizer 2 folder. It is the one with “mods” and “profiles” inside.")
+        : L($"Mod Organizer em {_instance.Base}. O programa só lê: nada ali é alterado.", $"Mod Organizer in {_instance.Base}. The program only reads it: nothing there is changed.");
 
     private void OnChooseFolder(object sender, RoutedEventArgs e)
     {
-        var dialog = new OpenFolderDialog { Title = "Escolha a pasta do Mod Organizer 2", InitialDirectory = _instance?.Base ?? "" };
+        var dialog = new OpenFolderDialog { Title = L("Escolha a pasta do Mod Organizer 2", "Choose the Mod Organizer 2 folder"), InitialDirectory = _instance?.Base ?? "" };
         if (dialog.ShowDialog(this) == true) TryOpen(dialog.FolderName);
     }
 
@@ -81,7 +82,7 @@ public partial class ModsWindow : Window
             string? last = string.Equals(settings.Organizer, instance.Root, StringComparison.OrdinalIgnoreCase) ? instance.Names.FirstOrDefault(name => name == settings.Profile) : null;
             OpenInstance(instance, last ?? instance.Selected);
         }
-        catch (Exception e) when (e is InvalidDataException or IOException or UnauthorizedAccessException) { Explanation.Text = e.Message; }
+        catch (Exception e) when (e is InvalidDataException or IOException or UnauthorizedAccessException) { Explanation.Text = Engine(e.Message); }
     }
 
     private void OpenInstance(Mo2Instance instance, string? profile)
@@ -94,7 +95,7 @@ public partial class ModsWindow : Window
         Instances.SelectedIndex = known;
         Profiles.ItemsSource = instance.Names;
         Profiles.SelectedItem = profile;
-        if (profile is null) Status.Text = "Escolha um perfil.";
+        if (profile is null) Status.Text = L("Escolha um perfil.", "Choose a profile.");
     }
 
     private async void OnProfile(object sender, SelectionChangedEventArgs e)
@@ -113,14 +114,14 @@ public partial class ModsWindow : Window
         _reading?.Cancel();
         var reading = _reading = new();
         Fill(null);
-        Status.Text = "Lendo o perfil…";
+        Status.Text = L("Lendo o perfil…", "Reading the profile…");
         try
         {
-            var catalog = await Task.Run(() => ModCatalog.Read(instance, profile, text => Dispatcher.BeginInvoke(() => { if (_reading == reading && Catalog is null) Status.Text = text + "…"; }), reading.Token));
+            var catalog = await Task.Run(() => ModCatalog.Read(instance, profile, text => Dispatcher.BeginInvoke(() => { if (_reading == reading && Catalog is null) Status.Text = Engine(text) + "…"; }), reading.Token));
             if (_reading == reading) Fill(catalog);
         }
         catch (OperationCanceledException) { }
-        catch (Exception failure) when (failure is InvalidDataException or IOException or UnauthorizedAccessException) { if (_reading == reading) Status.Text = "Não consegui ler esse perfil. " + failure.Message; }
+        catch (Exception failure) when (failure is InvalidDataException or IOException or UnauthorizedAccessException) { if (_reading == reading) Status.Text = L("Não consegui ler esse perfil. ", "I couldn't read that profile. ") + Engine(failure.Message); }
     }
 
     private void OnInstance(object sender, SelectionChangedEventArgs e)
@@ -149,7 +150,7 @@ public partial class ModsWindow : Window
         }
         _view = new ListCollectionView(_choices.ToList()) { Filter = item => item is ModChoice choice && Matches(choice) };
         Mods.ItemsSource = _view;
-        Status.Text = catalog is { Mods.Count: 0 } ? "Nenhum mod ligado nesse perfil tem roupa feminina." : "";
+        Status.Text = catalog is { Mods.Count: 0 } ? L("Nenhum mod ligado nesse perfil tem roupa feminina.", "No mod enabled in that profile has female outfits.") : "";
         Count();
     }
 
@@ -160,9 +161,9 @@ public partial class ModsWindow : Window
     {
         int garments = _choices.Where(choice => choice.IsChosen).Sum(choice => choice.Mod.Garments), mods = _choices.Count(choice => choice.IsChosen);
         OpenButton.IsEnabled = garments > 0;
-        OpenButton.Content = garments == 1 ? "Abrir 1 roupa" : garments > 1 ? $"Abrir {garments} roupas" : "Abrir";
-        Outcome.Text = Catalog is null ? "" : $"{mods} de {_choices.Count} mods marcados."
-            + (Catalog.Accessories + Catalog.Unnamed > 0 ? $" {Catalog.Accessories + Catalog.Unnamed} peças não aparecem, porque são acessórios ou não têm nome no jogo." : "");
+        OpenButton.Content = garments == 1 ? L("Abrir 1 roupa", "Open 1 outfit") : garments > 1 ? L($"Abrir {garments} roupas", $"Open {garments} outfits") : L("Abrir", "Open");
+        Outcome.Text = Catalog is null ? "" : L($"{mods} de {_choices.Count} mods marcados.", $"{mods} of {_choices.Count} mods selected.")
+            + (Catalog.Accessories + Catalog.Unnamed > 0 ? L($" {Catalog.Accessories + Catalog.Unnamed} peças não aparecem, porque são acessórios ou não têm nome no jogo.", $" {Catalog.Accessories + Catalog.Unnamed} pieces are not listed because they are accessories or have no name in the game.") : "");
     }
 
     private void OnAll(object sender, RoutedEventArgs e) => Mark(choice => !choice.Mod.IsGame, true);

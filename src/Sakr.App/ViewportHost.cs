@@ -6,6 +6,7 @@ using System.Windows.Interop;
 using System.Windows.Media;
 using Sakr.Rendering;
 using Sakr.Scene;
+using static Sakr.Words.Language;
 
 namespace Sakr.App;
 
@@ -86,7 +87,7 @@ public sealed class ViewportHost : HwndHost
         catch (Exception e)
         {
             _renderer = null;
-            Failed?.Invoke("Não consegui abrir o 3D nesta placa de vídeo. " + e.Message);
+            Failed?.Invoke(L("Não consegui abrir o 3D nesta placa de vídeo. ", "I couldn't start 3D on this video card. ") + e.Message);
         }
     }
 
@@ -208,7 +209,7 @@ public sealed class ViewportHost : HwndHost
         {
             // Melhor ficar sem 3D do que repetir o mesmo erro a cada quadro.
             Stop();
-            Failed?.Invoke("O 3D parou de funcionar. Feche e abra o programa. " + e.Message);
+            Failed?.Invoke(L("O 3D parou de funcionar. Feche e abra o programa. ", "3D stopped working. Close the program and open it again. ") + e.Message);
         }
     }
 
@@ -221,7 +222,7 @@ public sealed class ViewportHost : HwndHost
         if (_renderer is null) return;
         if (Native.GetWindowRect(_window, out var area)) _renderer.Resize(area.Right - area.Left, area.Bottom - area.Top);
         try { await ShowAsync(scene); }
-        catch (Exception e) { Failed?.Invoke("A placa de vídeo reiniciou e o 3D não voltou. Feche e abra o programa. " + e.Message); }
+        catch (Exception e) { Failed?.Invoke(L("A placa de vídeo reiniciou e o 3D não voltou. Feche e abra o programa. ", "The video card restarted and 3D did not come back. Close the program and open it again. ") + e.Message); }
     }
 
     protected override nint WndProc(nint window, int message, nint wide, nint @long, ref bool handled)

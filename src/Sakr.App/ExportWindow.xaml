@@ -1,11 +1,11 @@
-<Window x:Class="Sakr.App.ExportWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Gerar patch do RobCo" Width="1120" Height="740" MinWidth="860" MinHeight="520" WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
+<Window x:Class="Sakr.App.ExportWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:local="clr-namespace:Sakr.App"
+        Title="{local:L 'Gerar patch do RobCo', 'Make RobCo patch'}" Width="1120" Height="740" MinWidth="860" MinHeight="520" WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
         Background="{StaticResource Ground}" Foreground="{StaticResource Ink}" FontFamily="Segoe UI Variable Text, Segoe UI" FontSize="14" UseLayoutRounding="True">
     <Window.Resources>
         <DataTemplate x:Key="FileLine">
             <StackPanel>
                 <TextBlock Text="{Binding FileName}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
-                <TextBlock Text="{Binding Rules.Count, StringFormat='Roupas: {0}'}" Foreground="{StaticResource Soft}" FontSize="13" Margin="0,2,0,0" />
+                <TextBlock Foreground="{StaticResource Soft}" FontSize="13" Margin="0,2,0,0"><Run Text="{local:L 'Roupas:', 'Outfits:'}" /><Run Text=" " /><Run Text="{Binding Rules.Count, Mode=OneWay}" /></TextBlock>
             </StackPanel>
         </DataTemplate>
         <DataTemplate x:Key="LeftOutLine">
@@ -19,19 +19,19 @@
         <StackPanel DockPanel.Dock="Top" Margin="24,20,24,14">
             <TextBlock x:Name="Headline" FontSize="23" FontWeight="SemiBold" TextWrapping="Wrap" />
             <DockPanel Margin="0,8,0,0">
-                <Button DockPanel.Dock="Right" x:Name="ChooseMods" Content="Escolher pasta de mods" Click="OnChooseMods" Margin="14,0,0,0" VerticalAlignment="Top" />
+                <Button DockPanel.Dock="Right" x:Name="ChooseMods" Content="{local:L 'Escolher pasta de mods', 'Choose mods folder'}" Click="OnChooseMods" Margin="14,0,0,0" VerticalAlignment="Top" />
                 <TextBlock x:Name="Explanation" Style="{StaticResource Reading}" VerticalAlignment="Center" />
             </DockPanel>
             <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
-                <TextBlock Text="Patch para o" VerticalAlignment="Center" Margin="0,0,8,0" />
-                <RadioButton x:Name="ForOriginal" GroupName="Sakr" Content="SAKR original" Style="{StaticResource Filter}" Click="OnVersion" ToolTip="O de twistedtrebla, versão 1.1.2." />
-                <RadioButton x:Name="ForRedux" GroupName="Sakr" Content="SAKR Redux" Style="{StaticResource Filter}" Click="OnVersion" Margin="4,0,0,0" ToolTip="O de Evi1Panda, a partir da versão 1.1.0." />
+                <TextBlock Text="{local:L 'Patch para o', 'Patch for'}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                <RadioButton x:Name="ForOriginal" GroupName="Sakr" Content="{local:L 'SAKR original', 'Original SAKR'}" Style="{StaticResource Filter}" Click="OnVersion" ToolTip="{local:L 'O de twistedtrebla, versão 1.1.2.', 'By twistedtrebla, version 1.1.2.'}" />
+                <RadioButton x:Name="ForRedux" GroupName="Sakr" Content="SAKR Redux" Style="{StaticResource Filter}" Click="OnVersion" Margin="4,0,0,0" ToolTip="{local:L 'O de Evi1Panda, a partir da versão 1.1.0.', 'By Evi1Panda, version 1.1.0 and later.'}" />
             </StackPanel>
             <ItemsControl x:Name="Warnings" ItemTemplate="{StaticResource WarningLine}" Margin="0,10,0,0" Focusable="False" />
         </StackPanel>
         <DockPanel DockPanel.Dock="Bottom" Background="{StaticResource Field}">
-            <Button x:Name="SaveButton" DockPanel.Dock="Right" Content="Gravar numa pasta nova" Style="{StaticResource Main}" Click="OnSave" Margin="10,10,24,10" IsEnabled="False" />
-            <Button DockPanel.Dock="Right" Content="Fechar" IsCancel="True" Margin="10,10,0,10" VerticalAlignment="Center" />
+            <Button x:Name="SaveButton" DockPanel.Dock="Right" Content="{local:L 'Gravar numa pasta nova', 'Save to a new folder'}" Style="{StaticResource Main}" Click="OnSave" Margin="10,10,24,10" IsEnabled="False" />
+            <Button DockPanel.Dock="Right" Content="{local:L 'Fechar', 'Close'}" IsCancel="True" Margin="10,10,0,10" VerticalAlignment="Center" />
             <TextBlock x:Name="Outcome" TextWrapping="Wrap" VerticalAlignment="Center" Margin="24,10,0,10" />
         </DockPanel>
         <Grid x:Name="Body" Margin="24,0,24,16" Visibility="Hidden">
@@ -42,14 +42,14 @@
             </Grid.ColumnDefinitions>
             <Border Background="{StaticResource Panel}" CornerRadius="4">
                 <ListBox x:Name="Files" ItemTemplate="{StaticResource FileLine}" SelectionChanged="OnFile" Background="Transparent" Foreground="{StaticResource Ink}" BorderThickness="0" Padding="0"
-                         ScrollViewer.HorizontalScrollBarVisibility="Disabled" AutomationProperties.Name="Arquivos do patch" />
+                         ScrollViewer.HorizontalScrollBarVisibility="Disabled" AutomationProperties.Name="{local:L 'Arquivos do patch', 'Patch files'}" />
             </Border>
             <TextBox x:Name="Text" Grid.Column="1" IsReadOnly="True" FontFamily="Cascadia Mono, Consolas" FontSize="13" Margin="10,0" TextWrapping="Wrap" AcceptsReturn="True" VerticalScrollBarVisibility="Auto"
-                     VerticalContentAlignment="Top" AutomationProperties.Name="Texto do arquivo" />
+                     VerticalContentAlignment="Top" AutomationProperties.Name="{local:L 'Texto do arquivo', 'File text'}" />
             <DockPanel Grid.Column="2">
                 <TextBlock x:Name="LeftOutTitle" DockPanel.Dock="Top" FontSize="16" FontWeight="SemiBold" Margin="6,2,0,10" TextWrapping="Wrap" />
                 <CheckBox x:Name="IncludePatched" DockPanel.Dock="Bottom" Click="OnInclude" Foreground="{StaticResource Ink}" Margin="6,10,0,0" FocusVisualStyle="{StaticResource Focus}">
-                    <TextBlock Text="Incluir também as que já têm patch. As keywords dos dois se somam no jogo." TextWrapping="Wrap" />
+                    <TextBlock Text="{local:L 'Incluir também as que já têm patch. As keywords dos dois se somam no jogo.', 'Also include the ones that already have a patch. The keywords of both add up in the game.'}" TextWrapping="Wrap" />
                 </CheckBox>
                 <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
                     <ItemsControl x:Name="Skipped" ItemTemplate="{StaticResource LeftOutLine}" Focusable="False" Margin="6,0,8,0" />

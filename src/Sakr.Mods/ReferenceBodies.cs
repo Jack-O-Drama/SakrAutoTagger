@@ -3,6 +3,7 @@ using Anatomy.Contracts;
 using Anatomy.Formats;
 using Anatomy.GameData;
 using Sakr.Project;
+using static Sakr.Words.Language;
 
 namespace Sakr.Mods;
 
@@ -96,9 +97,9 @@ public static class ReferenceBodies
         foreach (var source in sources)
         {
             try { Build(source, destination); return; }
-            catch (InvalidDataException e) { problem ??= $"O CBBE em {source.Folder} não serve. {e.Message}"; }
+            catch (InvalidDataException e) { problem ??= L($"O CBBE em {source.Folder} não serve. {Engine(e.Message)}", $"The CBBE in {source.Folder} can't be used. {Engine(e.Message)}"); }
         }
-        throw new InvalidDataException(problem ?? "Não achei o CBBE (Caliente's Beautiful Bodies Enhancer).");
+        throw new InvalidDataException(problem ?? L("Não achei o CBBE (Caliente's Beautiful Bodies Enhancer).", "I couldn't find CBBE (Caliente's Beautiful Bodies Enhancer)."));
     }
 
     private static void Build(BodySource source, string destination)
@@ -121,16 +122,16 @@ public static class ReferenceBodies
         NifModel file;
         byte[] nif = File.ReadAllBytes(Path.Combine(folder, mesh.File + ".nif"));
         // A biblioteca reclama de um arquivo estragado de vários jeitos. Para a pessoa, é um só.
-        try { file = NifReader.Read(nif); } catch (Exception e) when (e is not OutOfMemoryException) { throw new InvalidDataException($"A malha {mesh.File} não abre.", e); }
+        try { file = NifReader.Read(nif); } catch (Exception e) when (e is not OutOfMemoryException) { throw new InvalidDataException(L($"A malha {mesh.File} não abre.", $"Mesh {mesh.File} does not open."), e); }
         var sliders = OsdReader.Read(File.ReadAllBytes(Path.Combine(folder, mesh.File + ".osd")));
         var shape = file.Shapes.MaxBy(s => s.Mesh.VertexCount);
-        if (shape?.Skin is null || shape.Bind.Warning is not null || !shape.Mesh.HasUvs) throw new InvalidDataException($"A malha {mesh.File} está incompleta.");
+        if (shape?.Skin is null || shape.Bind.Warning is not null || !shape.Mesh.HasUvs) throw new InvalidDataException(L($"A malha {mesh.File} está incompleta.", $"Mesh {mesh.File} is incomplete."));
         // Os limites das regiões são alturas deste corpo: outro corpo com o mesmo nome daria medidas erradas.
         double low = double.MaxValue, high = double.MinValue;
         for (int v = 0; v < shape.Mesh.VertexCount; v++) (low, high) = (Math.Min(low, shape.Mesh.Vertex(v).Z), Math.Max(high, shape.Mesh.Vertex(v).Z));
-        if (Math.Abs(low - .6) > 1 || Math.Abs(high - 114.1) > 1) throw new InvalidDataException("Ele tem outra altura, então parece ser outro corpo com o mesmo nome.");
-        if (sliders.Values.Any(slider => slider.Vertices.Any(v => v >= shape.Mesh.VertexCount))) throw new InvalidDataException("Os sliders são de outra malha.");
-        if (needed.FirstOrDefault(name => !sliders.ContainsKey(mesh.Prefix + name)) is { } missing) throw new InvalidDataException($"Falta o slider {missing}. Atualize o CBBE.");
+        if (Math.Abs(low - .6) > 1 || Math.Abs(high - 114.1) > 1) throw new InvalidDataException(L("Ele tem outra altura, então parece ser outro corpo com o mesmo nome.", "It has a different height, so it looks like another body with the same name."));
+        if (sliders.Values.Any(slider => slider.Vertices.Any(v => v >= shape.Mesh.VertexCount))) throw new InvalidDataException(L("Os sliders são de outra malha.", "The sliders belong to another mesh."));
+        if (needed.FirstOrDefault(name => !sliders.ContainsKey(mesh.Prefix + name)) is { } missing) throw new InvalidDataException(L($"Falta o slider {missing}. Atualize o CBBE.", $"Slider {missing} is missing. Update CBBE."));
         return new(file.Sha256, shape, sliders);
     }
 

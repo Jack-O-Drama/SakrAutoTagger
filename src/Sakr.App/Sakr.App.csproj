@@ -9,6 +9,11 @@
     <!-- O WPF precisa de culturas de verdade e não abre sem elas. -->
     <InvariantGlobalization>false</InvariantGlobalization>
     <TieredPGO>true</TieredPGO>
+    <Version>0.9.0</Version>
+    <Product>SAKR Auto Tagger</Product>
+    <Authors>Jack-O-Drama</Authors>
+    <!-- Sem isto, o zip leva os textos do WPF em mais de dez línguas. -->
+    <SatelliteResourceLanguages>en;pt-BR</SatelliteResourceLanguages>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../Sakr.Rendering/Sakr.Rendering.csproj" />

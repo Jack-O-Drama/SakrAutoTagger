@@ -1,5 +1,6 @@
 using System.Buffers.Binary;
 using System.Text;
+using static Sakr.Words.Language;
 
 namespace Sakr.Export;
 
@@ -45,9 +46,9 @@ public sealed record PluginFile(bool IsLight, IReadOnlySet<uint> Own)
         try
         {
             file.ReadExactly(header);
-            if (!header[..4].SequenceEqual("TES4"u8)) throw new InvalidDataException("O arquivo não é um plugin do jogo.");
+            if (!header[..4].SequenceEqual("TES4"u8)) throw new InvalidDataException(L("O arquivo não é um plugin do jogo.", "The file is not a game plugin."));
             uint size = U32(header[4..]), flags = U32(header[8..]);
-            if ((flags & CompressedFlag) != 0 || size > 1 << 24) throw new InvalidDataException("Cabeçalho de plugin fora do esperado.");
+            if ((flags & CompressedFlag) != 0 || size > 1 << 24) throw new InvalidDataException(L("Cabeçalho de plugin fora do esperado.", "Unexpected plugin header."));
             var info = new byte[size];
             file.ReadExactly(info);
             int masters = Count(info, "MAST"u8);
@@ -56,10 +57,10 @@ public sealed record PluginFile(bool IsLight, IReadOnlySet<uint> Own)
             while (file.Position < file.Length)
             {
                 file.ReadExactly(header);
-                if (!header[..4].SequenceEqual("GRUP"u8)) throw new InvalidDataException("Grupo fora do esperado no plugin.");
+                if (!header[..4].SequenceEqual("GRUP"u8)) throw new InvalidDataException(L("Grupo fora do esperado no plugin.", "Unexpected group in the plugin."));
                 // O tamanho de um grupo inclui o próprio cabeçalho. O de um registro, não.
                 long end = file.Position - HeaderSize + U32(header[4..]);
-                if (end < file.Position || end > file.Length) throw new InvalidDataException("O plugin está cortado.");
+                if (end < file.Position || end > file.Length) throw new InvalidDataException(L("O plugin está cortado.", "The plugin is truncated."));
                 if (header.Slice(8, 4).SequenceEqual(wanted))
                     while (file.Position < end)
                     {
@@ -79,7 +80,7 @@ public sealed record PluginFile(bool IsLight, IReadOnlySet<uint> Own)
             }
             return flags;
         }
-        catch (EndOfStreamException) { throw new InvalidDataException("O plugin está cortado."); }
+        catch (EndOfStreamException) { throw new InvalidDataException(L("O plugin está cortado.", "The plugin is truncated.")); }
     }
 
     private static ReadOnlySpan<byte> Field(ReadOnlySpan<byte> fields, ReadOnlySpan<byte> name)

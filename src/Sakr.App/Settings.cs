@@ -9,8 +9,9 @@ namespace Sakr.App;
 /// <param name="Profile">Perfil escolhido nele.</param>
 /// <param name="Plugins">Mods escolhidos naquele perfil.</param>
 /// <param name="OpensMods">A última abertura foi do Mod Organizer, e não de uma pasta de roupas.</param>
+/// <param name="English">Idioma escolhido. Nulo segue o do Windows.</param>
 /// <param name="Sakr">Para qual SAKR gerar o patch. Nulo até a pessoa escolher.</param>
-internal sealed record Settings(string? LastFolder, string? ModsFolder = null, string? Organizer = null, string? Profile = null, string[]? Plugins = null, bool OpensMods = false, Sakr.Review.SakrVersion? Sakr = null)
+internal sealed record Settings(string? LastFolder, string? ModsFolder = null, string? Organizer = null, string? Profile = null, string[]? Plugins = null, bool OpensMods = false, Sakr.Review.SakrVersion? Sakr = null, bool? English = null)
 {
     /// <summary>O autoteste troca por uma pasta dele, para nunca encostar nas decisões de verdade.</summary>
     public static string Home { get; set; } = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "SAKR Auto Tagger");

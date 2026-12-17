@@ -1,5 +1,6 @@
 using Sakr.Classification;
 using Sakr.Review;
+using static Sakr.Words.Language;
 
 namespace Sakr.Export;
 
@@ -27,7 +28,9 @@ public sealed class SakrEdition
     }, true);
 
     public static SakrEdition Of(SakrVersion version) => version == SakrVersion.Redux ? Redux : Original;
-    public static string Label(SakrVersion version) => version == SakrVersion.Redux ? "SAKR Redux" : "SAKR original";
+    public static string Label(SakrVersion version) => version == SakrVersion.Redux ? "SAKR Redux" : L("SAKR original", "the original SAKR");
+    /// <summary>O nome sozinho, para títulos e botões.</summary>
+    public static string Title(SakrVersion version) => version == SakrVersion.Redux ? "SAKR Redux" : L("SAKR original", "Original SAKR");
 
     private readonly Dictionary<string, string> _ids, _names;
 

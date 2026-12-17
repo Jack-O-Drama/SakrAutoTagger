@@ -78,6 +78,7 @@ A conferência em lote (`BatchWindow`) mostra fotos de roupas com a mesma sugest
 | `Sakr.Project` | Leitura do pacote, análise em segundo plano, resultados guardados, textos das keywords | motor e classificador |
 | `Sakr.Scene` | Câmera e cena 3D, sem conhecer Direct3D | `Sakr.Project` |
 | `Sakr.Rendering` | Desenho em Direct3D 11 (Vortice) numa janela do Windows | `Sakr.Scene` |
+| `Sakr.Words` | Os dois idiomas: escolha do texto e tradução das frases do motor | nada |
 | `Sakr.Review` | Escolha de keywords, nota no SAKR Redux, histórico de decisões e importação da rotulagem | `Sakr.Classification` |
 | `Sakr.Export` | Patch do RobCo: conferência contra os mods, texto do INI e gravação | `Sakr.Review` |
 | `Sakr.App` | Janela WPF | `Sakr.Rendering` e `Sakr.Export` |
@@ -92,6 +93,10 @@ A arquitetura previa SQLite. O arquivo de texto dá as mesmas garantias para est
 SakrAutoTagger [pasta do pacote]
 SakrAutoTagger --teste <saída> <pasta do pacote> [--mods <pasta de mods>] <código da roupa>...
 ```
+
+### Idiomas
+
+Cada texto traz o português e o inglês no lugar em que é usado: `L("...", "...")` no código e `{local:L '...', '...'}` nas janelas. O motor e o classificador só falam português, e `Language.Engine` traduz as frases deles na hora de mostrar. Os testes acusam frase do motor ou texto de janela sem tradução. O que fica gravado não muda com o idioma.
 
 ### Corpos de referência
 

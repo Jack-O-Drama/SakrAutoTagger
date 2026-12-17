@@ -8,6 +8,7 @@
     <ProjectReference Include="../../src/Sakr.Mods/Sakr.Mods.csproj" />
     <ProjectReference Include="../../src/Sakr.Review/Sakr.Review.csproj" />
     <ProjectReference Include="../../src/Sakr.Scene/Sakr.Scene.csproj" />
+    <ProjectReference Include="../../src/Sakr.Words/Sakr.Words.csproj" />
     <ProjectReference Include="../../src/Sakr.Classification/Sakr.Classification.csproj" />
   </ItemGroup>
 </Project>

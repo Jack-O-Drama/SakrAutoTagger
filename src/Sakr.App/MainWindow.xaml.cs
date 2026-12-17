@@ -14,6 +14,7 @@ using Sakr.Mods;
 using Sakr.Project;
 using Sakr.Review;
 using Sakr.Scene;
+using static Sakr.Words.Language;
 
 namespace Sakr.App;
 
@@ -65,9 +66,9 @@ public partial class MainWindow : Window
     internal async void ShowSakr()
     {
         _sakr = Settings.Load().Sakr ?? SakrVersion.Original;
-        string name = Sakr.Export.SakrEdition.Label(_sakr);
-        (Title, SakrName.Text, WelcomeSakr.Text) = ($"{name} - SAKR Auto Tagger", name, $"Patches para o {name}");
-        System.Windows.Automation.AutomationProperties.SetName(SakrButton, $"Em uso: {name}. Trocar");
+        string name = Sakr.Export.SakrEdition.Title(_sakr), inside = Sakr.Export.SakrEdition.Label(_sakr);
+        (Title, SakrName.Text, WelcomeSakr.Text) = ($"{name} - SAKR Auto Tagger", name, L($"Patches para o {inside}", $"Patches for {inside}"));
+        System.Windows.Automation.AutomationProperties.SetName(SakrButton, L($"Em uso: {name}. Trocar", $"In use: {name}. Change"));
         if (Selected is { } row) ShowReview(row);
 
         string? mods = (_source as ModGarments)?.Catalog.Instance.Mods ?? Settings.Load().ModsFolder;
@@ -75,7 +76,7 @@ public partial class MainWindow : Window
         // A pessoa pode ter trocado enquanto a pasta era lida.
         if (asked != _sakr) return;
         bool other = installed is [var only] && only != _sakr;
-        SakrOther.Text = other ? $"No seu jogo está ligado o {Sakr.Export.SakrEdition.Label(installed[0])}." : "";
+        SakrOther.Text = other ? L($"No seu jogo está ligado o {Sakr.Export.SakrEdition.Label(installed[0])}.", $"Your game has {Sakr.Export.SakrEdition.Label(installed[0])} enabled.") : "";
         SakrOther.Visibility = other ? Visibility.Visible : Visibility.Collapsed;
     }
 
@@ -87,6 +88,9 @@ public partial class MainWindow : Window
         // As teclas da revisão voltam a valer sem outro clique.
         if (Selected is not null) FocusSelected();
     }
+
+    /// As janelas leem o idioma quando nascem. Abrir de novo é rápido, porque as análises estão guardadas.
+    private void OnLanguage(object sender, RoutedEventArgs e) => App.SwitchLanguage(this, _firstFolder);
 
     private async void OnLoaded(object sender, RoutedEventArgs e)
     {
@@ -100,7 +104,7 @@ public partial class MainWindow : Window
 
     private async void OnOpen(object sender, RoutedEventArgs e)
     {
-        var dialog = new OpenFolderDialog { Title = "Escolha a pasta com as roupas", InitialDirectory = (_source as GarmentLibrary)?.Root ?? "" };
+        var dialog = new OpenFolderDialog { Title = L("Escolha a pasta com as roupas", "Choose the folder with the outfits"), InitialDirectory = (_source as GarmentLibrary)?.Root ?? "" };
         if (dialog.ShowDialog(this) == true) await OpenAsync(dialog.FolderName);
     }
 
@@ -114,7 +118,7 @@ public partial class MainWindow : Window
     internal static string MemoFile => Path.Combine(Settings.Home, "impressoes.json");
     private static string BodiesFolder => Path.Combine(Settings.Home, "referencia");
 
-    internal Task OpenAsync(string folder) => OpenAsync("Abrindo…", memo =>
+    internal Task OpenAsync(string folder) => OpenAsync(L("Abrindo…", "Opening…"), memo =>
     {
         var library = GarmentLibrary.Open(folder, memo);
         var analyzer = new Analyzer(library.Root);
@@ -131,7 +135,7 @@ public partial class MainWindow : Window
         OpenJournal();
         (string, string)[] decided = [.. _journal?.Current.Select(d => (d.Garment, d.Fingerprint)) ?? []];
         string? package = Settings.Load().LastFolder;
-        await OpenAsync("Preparando as roupas…", memo =>
+        await OpenAsync(L("Preparando as roupas…", "Preparing the outfits…"), memo =>
         {
             var analyzer = new Analyzer(BodiesFolder);
             if (package is not null) PackageLegacy.Translate(package, decided, memo, analyzer.Skin);
@@ -146,7 +150,7 @@ public partial class MainWindow : Window
         if (package is not null) await Task.Run(() => { try { PackageLegacy.KeepBodies(package, BodiesFolder); } catch (Exception e) when (e is IOException or UnauthorizedAccessException) { } });
         if (PackageLegacy.HasBodies(BodiesFolder)) return true;
         (OpenButton.IsEnabled, OpenModsButton.IsEnabled, OpenOther.IsEnabled, OpenOtherMods.IsEnabled) = (false, false, false, false);
-        WelcomeNotice.Text = "Primeira vez: preparando os corpos de medida a partir do seu CBBE…";
+        WelcomeNotice.Text = L("Primeira vez: preparando os corpos de medida a partir do seu CBBE…", "First time: building the measuring bodies from your CBBE…");
         try
         {
             for (string? chosen = null; ;)
@@ -157,14 +161,14 @@ public partial class MainWindow : Window
                     await Task.Run(() => ReferenceBodies.Build(chosen is null ? ReferenceBodies.Find(catalog.Instance, catalog.Profile) : ReferenceBodies.Find(chosen), BodiesFolder));
                     return true;
                 }
-                catch (Exception e) when (e is InvalidDataException or IOException or UnauthorizedAccessException) { problem = e.Message; }
-                WelcomeNotice.Text = "Falta o CBBE para medir as roupas.";
-                var answer = MessageBox.Show(this, $"{problem}\n\nO programa mede cada roupa sobre o corpo do CBBE, e usa os arquivos que vêm com ele para o BodySlide. Ele não precisa estar ligado: serve a pasta do mod ou a de um download já extraído.\n\nQuer mostrar onde ele está?",
+                catch (Exception e) when (e is InvalidDataException or IOException or UnauthorizedAccessException) { problem = Engine(e.Message); }
+                WelcomeNotice.Text = L("Falta o CBBE para medir as roupas.", "CBBE is needed to measure the outfits.");
+                var answer = MessageBox.Show(this, L($"{problem}\n\nO programa mede cada roupa sobre o corpo do CBBE, e usa os arquivos que vêm com ele para o BodySlide. Ele não precisa estar ligado: serve a pasta do mod ou a de um download já extraído.\n\nQuer mostrar onde ele está?", $"{problem}\n\nThe program measures each outfit on the CBBE body, using the BodySlide files that come with it. CBBE does not have to be enabled: the mod folder works, and so does an extracted download.\n\nDo you want to show where it is?"),
                     Title, MessageBoxButton.OKCancel, MessageBoxImage.Information);
-                var dialog = new OpenFolderDialog { Title = "Escolha a pasta do CBBE", InitialDirectory = chosen ?? catalog.Instance.Mods };
+                var dialog = new OpenFolderDialog { Title = L("Escolha a pasta do CBBE", "Choose the CBBE folder"), InitialDirectory = chosen ?? catalog.Instance.Mods };
                 if (answer != MessageBoxResult.OK || dialog.ShowDialog(this) != true)
                 {
-                    WelcomeNotice.Text = "As roupas não foram abertas, porque falta o CBBE. Instale o CBBE com os arquivos do BodySlide e abra os mods de novo.";
+                    WelcomeNotice.Text = L("As roupas não foram abertas, porque falta o CBBE. Instale o CBBE com os arquivos do BodySlide e abra os mods de novo.", "The outfits were not opened because CBBE is missing. Install CBBE with its BodySlide files and open the mods again.");
                     return false;
                 }
                 chosen = dialog.FolderName;
@@ -177,12 +181,12 @@ public partial class MainWindow : Window
     {
         (OpenButton.IsEnabled, OpenModsButton.IsEnabled) = (false, false);
         ModCatalog? catalog = null;
-        try { catalog = await Task.Run(() => ModCatalog.Read(Mo2Instance.Open(organizer), profile, text => Dispatcher.BeginInvoke(() => { if (catalog is null) WelcomeNotice.Text = $"{text}, no perfil {profile}…"; }))); }
-        catch (Exception e) when (e is InvalidDataException or IOException or UnauthorizedAccessException) { WelcomeNotice.Text = "Não consegui reabrir os mods da última vez. " + e.Message; }
+        try { catalog = await Task.Run(() => ModCatalog.Read(Mo2Instance.Open(organizer), profile, text => Dispatcher.BeginInvoke(() => { if (catalog is null) WelcomeNotice.Text = L($"{text}, no perfil {profile}…", $"{Engine(text)}, in profile {profile}…"); }))); }
+        catch (Exception e) when (e is InvalidDataException or IOException or UnauthorizedAccessException) { WelcomeNotice.Text = L("Não consegui reabrir os mods da última vez. ", "I couldn't reopen the mods from last time. ") + Engine(e.Message); }
         finally { (OpenButton.IsEnabled, OpenModsButton.IsEnabled) = (true, true); }
         if (catalog is null) return;
         string[] present = [.. plugins.Intersect(catalog.Mods.Select(mod => mod.Plugin), StringComparer.OrdinalIgnoreCase)];
-        if (present.Length == 0) WelcomeNotice.Text = $"Os mods que você tinha aberto não estão mais ligados no perfil {profile}. Abra os mods de novo para escolher outros.";
+        if (present.Length == 0) WelcomeNotice.Text = L($"Os mods que você tinha aberto não estão mais ligados no perfil {profile}. Abra os mods de novo para escolher outros.", $"The mods you had open are no longer enabled in profile {profile}. Open the mods again to choose others.");
         else await OpenModsAsync(catalog, present);
     }
 
@@ -197,7 +201,7 @@ public partial class MainWindow : Window
         {
             var memo = _memo ??= await Task.Run(() => new FingerprintMemo(MemoFile));
             var (source, analyzer) = await Task.Run(() => read(memo));
-            if (source.Garments.Count == 0) throw new InvalidDataException("Não há nenhuma roupa nos mods escolhidos.");
+            if (source.Garments.Count == 0) throw new InvalidDataException(L("Não há nenhuma roupa nos mods escolhidos.", "There are no outfits in the chosen mods."));
             // Fechar a fila antiga espera a roupa em andamento: fora da thread da janela, para ela não travar.
             if (_queue is { } old) { _queue = null; await Task.Run(old.Dispose); }
             _arrived.Clear();
@@ -230,7 +234,7 @@ public partial class MainWindow : Window
         }
         catch (Exception e) when (e is InvalidDataException or IOException or UnauthorizedAccessException or System.Text.Json.JsonException or KeyNotFoundException)
         {
-            string problem = e is InvalidDataException ? e.Message : "Não consegui ler essa pasta. " + e.Message;
+            string problem = e is InvalidDataException ? Engine(e.Message) : L("Não consegui ler essa pasta. ", "I couldn't read that folder. ") + e.Message;
             if (_source is null) WelcomeNotice.Text = problem;
             else { ShowProgress(); MessageBox.Show(this, problem, Title, MessageBoxButton.OK, MessageBoxImage.Information); }
         }
@@ -276,7 +280,7 @@ public partial class MainWindow : Window
             .Select(row => new Contradictions.Marked(row.Garment.Key, row.Title, row.Analysis!.Pieces!, row.Choice.Keywords, row.State == RowState.Approved)));
         foreach (var row in _byKey.Values) row.Contradictions = found.TryGetValue(row.Garment.Key, out var list) ? [.. list.Where(c => !_accepted.Has(c))] : [];
         int count = _byKey.Values.Count(row => row.Contradicts);
-        FilterContradictions.Content = count > 0 ? $"Contradições ({count})" : "Contradições";
+        FilterContradictions.Content = count > 0 ? L($"Contradições ({count})", $"Contradictions ({count})") : L("Contradições", "Contradictions");
         FilterContradictions.Visibility = count > 0 || FilterContradictions.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
     }
 
@@ -291,11 +295,11 @@ public partial class MainWindow : Window
         Export.IsEnabled = approved > 0;
         Import.IsEnabled = _done == total && _journal is not null;
         Batch.IsEnabled = Import.IsEnabled && _rows.Values.Any(row => row.Decision is null && row.Analysis is not null);
-        Batch.ToolTip = Batch.IsEnabled ? "Mostra fotos de roupas com a mesma sugestão, lado a lado." : _done < total ? "Espere a análise terminar." : null;
-        ProgressText.Text = (_done < total ? $"{_done} de {total} roupas analisadas" : $"{total} roupas analisadas")
-            + $", {approved} {(approved == 1 ? "aprovada" : "aprovadas")}" + (failed > 0 ? $", {failed} com problema" : "");
-        ProgressText.ToolTip = _cache?.Problem;
-        if (_done == total && _cache?.Problem is not null) ProgressText.Text += ". Não consegui guardar os resultados, então elas serão analisadas de novo na próxima vez.";
+        Batch.ToolTip = Batch.IsEnabled ? L("Mostra fotos de roupas com a mesma sugestão, lado a lado.", "Shows pictures of outfits with the same suggestion, side by side.") : _done < total ? L("Espere a análise terminar.", "Wait for the analysis to finish.") : null;
+        ProgressText.Text = (_done < total ? L($"{_done} de {total} roupas analisadas", $"{_done} of {total} outfits analyzed") : L($"{total} roupas analisadas", $"{total} outfits analyzed"))
+            + L($", {approved} {(approved == 1 ? "aprovada" : "aprovadas")}", $", {approved} approved") + (failed > 0 ? L($", {failed} com problema", $", {failed} with problems") : "");
+        ProgressText.ToolTip = _cache?.Problem is { } trouble ? Engine(trouble) : null;
+        if (_done == total && _cache?.Problem is not null) ProgressText.Text += L(". Não consegui guardar os resultados, então elas serão analisadas de novo na próxima vez.", ". I couldn't save the results, so they will be analyzed again next time.");
     }
 
     private void OnSelect(object sender, SelectionChangedEventArgs e)
@@ -311,7 +315,7 @@ public partial class MainWindow : Window
         Details.ScrollToTop();
         if (row.Analysis is not { } analysis || _analyzer is not { } analyzer || _source is not { } source)
         {
-            Notice(row.Failure is null ? "Analisando esta roupa…" : "");
+            Notice(row.Failure is null ? L("Analisando esta roupa…", "Analyzing this outfit…") : "");
             if (row.Failure is not null) await Viewport.ShowAsync(null);
             return;
         }
@@ -320,29 +324,29 @@ public partial class MainWindow : Window
             var scene = await Task.Run(() => GarmentScene.Build(row.Garment, source.Load(row.Garment, analyzer.Skin).Asset, analysis, analyzer));
             if (!ReferenceEquals(row, Selected)) return;
             if (!await Viewport.ShowAsync(scene)) return;
-            Notice(analysis.Inside > .1 ? "Esta roupa foi feita para outro formato de corpo. A pele pode aparecer em manchas no tecido, e as medidas ficam menos confiáveis." : "");
+            Notice(analysis.Inside > .1 ? L("Esta roupa foi feita para outro formato de corpo. A pele pode aparecer em manchas no tecido, e as medidas ficam menos confiáveis.", "This outfit was made for another body shape. Skin may show through in patches, and the measurements are less reliable.") : "");
             Displayed?.Invoke(row);
         }
-        catch (Exception e) when (e is not OutOfMemoryException) { if (ReferenceEquals(row, Selected)) Notice("Não consegui mostrar esta roupa em 3D. " + e.Message); }
+        catch (Exception e) when (e is not OutOfMemoryException) { if (ReferenceEquals(row, Selected)) Notice(L("Não consegui mostrar esta roupa em 3D. ", "I couldn't show this outfit in 3D. ") + Engine(e.Message)); }
     }
 
     private void Describe(GarmentRow row)
     {
         var garment = row.Garment;
         GarmentName.Text = garment.Name;
-        GarmentOrigin.Text = string.Join("\n", new[] { _source is ModGarments ? garment.Mod : garment.Author.Length == 0 || garment.Author.StartsWith("não informado") ? "Autor não informado" : "De " + garment.Author, garment.Plugin }.Where(text => text.Length > 0));
+        GarmentOrigin.Text = string.Join("\n", new[] { _source is ModGarments ? garment.Mod : garment.Author.Length == 0 || garment.Author.StartsWith("não informado") ? L("Autor não informado", "Unknown author") : L("De ", "By ") + garment.Author, garment.Plugin }.Where(text => text.Length > 0));
         var set = row.Analysis?.Suggestions;
         var groups = KeywordText.Groups.Select(group => new GroupView(group, set)).ToArray();
         Groups.ItemsSource = groups;
         ClosedGroups.ItemsSource = groups;
-        Doubts.ItemsSource = set?.Doubts.Select(KeywordText.Readable);
+        Doubts.ItemsSource = set?.Doubts.Select(doubt => KeywordText.Readable(Engine(doubt)));
         DoubtPanel.Visibility = set is { Doubts.Count: > 0 } ? Visibility.Visible : Visibility.Collapsed;
         State.Text = row switch
         {
-            { Failure: { } failure } => "Não deu para analisar esta roupa. Você ainda pode marcar as keywords. " + failure,
-            { Analysis: null } => "Ainda na fila. Esta roupa passou na frente e já aparece.",
-            { Analysis.Suggestions.Outcome: Outcome.NotApplicable } => "O gerador acha que esta peça não cobre nada que o SAKR descreva.",
-            { Analysis.Suggestions.Outcome: Outcome.Undetermined } => "Há roupa aqui, mas nenhuma regra serviu.",
+            { Failure: { } failure } => L("Não deu para analisar esta roupa. Você ainda pode marcar as keywords. ", "This outfit could not be analyzed. You can still tag it. ") + Engine(failure),
+            { Analysis: null } => L("Ainda na fila. Esta roupa passou na frente e já aparece.", "Still in line. This outfit was moved ahead and will show up soon."),
+            { Analysis.Suggestions.Outcome: Outcome.NotApplicable } => L("O gerador acha que esta peça não cobre nada que o SAKR descreva.", "The program thinks this piece covers nothing that SAKR describes."),
+            { Analysis.Suggestions.Outcome: Outcome.Undetermined } => L("Há roupa aqui, mas nenhuma regra serviu.", "There is clothing here, but no rule matched."),
             _ => "",
         };
         State.Visibility = State.Text.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
@@ -360,11 +364,11 @@ public partial class MainWindow : Window
             _journal = new(file);
             _journalProblem = "";
             if (_journal.Unreadable > 1)
-                MessageBox.Show(this, $"{_journal.Unreadable} linhas do arquivo de decisões estão estragadas e foram puladas. Nada foi apagado dele: {file}", Title, MessageBoxButton.OK, MessageBoxImage.Warning);
+                MessageBox.Show(this, L($"{_journal.Unreadable} linhas do arquivo de decisões estão estragadas e foram puladas. Nada foi apagado dele: {file}", $"{_journal.Unreadable} lines of the decisions file are damaged and were skipped. Nothing was deleted from it: {file}"), Title, MessageBoxButton.OK, MessageBoxImage.Warning);
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
-            _journalProblem = "Não dá para aprovar nem mudar agora, porque suas decisões não podem ser guardadas. Veja se o programa já está aberto em outra janela. " + e.Message;
+            _journalProblem = L("Não dá para aprovar nem mudar agora, porque suas decisões não podem ser guardadas. Veja se o programa já está aberto em outra janela. ", "You can't approve or change anything now, because your decisions can't be saved. Check whether the program is already open in another window. ") + e.Message;
         }
     }
 
@@ -375,21 +379,21 @@ public partial class MainWindow : Window
         foreach (GroupView group in Groups.Items) group.Show(row.Choice);
         (Groups.IsEnabled, ClosedGroups.IsEnabled, Approve.IsEnabled) = (can, can, can);
         var score = row.Choice.ScoreIn(_sakr);
-        Score.Text = row.Choice.Keywords.Count > 0 ? $"Nota do {(_sakr == SakrVersion.Redux ? "SAKR Redux" : "SAKR")}: {score.Upper} em cima, {score.Lower} embaixo" : "";
+        Score.Text = row.Choice.Keywords.Count > 0 ? L($"Nota do {(_sakr == SakrVersion.Redux ? "SAKR Redux" : "SAKR")}: {score.Upper} em cima, {score.Lower} embaixo", $"{(_sakr == SakrVersion.Redux ? "SAKR Redux" : "SAKR")} rating: {score.Upper} upper, {score.Lower} lower") : "";
         Score.Visibility = Score.Text.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
         Standing.Text = _journal is null ? _journalProblem : row.State switch
         {
-            _ when !row.IsReady => "Esperando a análise.",
-            RowState.Edited => "Você mudou a sugestão. Falta aprovar.",
-            RowState.Changed => "Você aprovou, mas a roupa mudou depois. Confira e aprove de novo.",
-            RowState.Approved => $"Aprovada em {row.Decision!.Time.LocalDateTime:dd/MM 'às' HH:mm}" + (row.Decision.Source switch { null => "", BatchSource => ", numa página com outras", _ => ", vinda da sua rotulagem" })
-                + (row.Choice.Equals(row.Suggested) ? ", igual à sugestão." : ", diferente da sugestão."),
-            _ => "Por conferir." + (row.Analysis?.Suggestions.Suggestions.Any(KeywordText.IsGuess) == true ? " As laranjas são palpites." : ""),
+            _ when !row.IsReady => L("Esperando a análise.", "Waiting for the analysis."),
+            RowState.Edited => L("Você mudou a sugestão. Falta aprovar.", "You changed the suggestion. It still needs approval."),
+            RowState.Changed => L("Você aprovou, mas a roupa mudou depois. Confira e aprove de novo.", "You approved it, but the outfit changed afterwards. Check it and approve again."),
+            RowState.Approved => L("Aprovada em ", "Approved on ") + Moment(row.Decision!.Time.LocalDateTime) + (row.Decision.Source switch { null => "", BatchSource => L(", numa página com outras", ", on a page with others"), _ => L(", vinda da sua rotulagem", ", from your labels") })
+                + (row.Choice.Equals(row.Suggested) ? L(", igual à sugestão.", ", same as the suggestion.") : L(", diferente da sugestão.", ", different from the suggestion.")),
+            _ => L("Por conferir.", "To review.") + (row.Analysis?.Suggestions.Suggestions.Any(KeywordText.IsGuess) == true ? L(" As laranjas são palpites.", " The orange ones are guesses.") : ""),
         };
         ContradictionLines.ItemsSource = row.Contradictions.Select(c => c.Text);
         ContradictionPanel.Visibility = row.Contradictions.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
-        Approve.Content = row.State == RowState.Approved ? FilterContradictions.IsChecked == true ? "Ir para a próxima contradição" : "Ir para a próxima por conferir"
-            : row.Choice.Keywords.Count == 0 ? "Aprovar sem keyword e ir para a próxima" : "Aprovar e ir para a próxima";
+        Approve.Content = row.State == RowState.Approved ? FilterContradictions.IsChecked == true ? L("Ir para a próxima contradição", "Go to the next contradiction") : L("Ir para a próxima por conferir", "Go to the next one to review")
+            : row.Choice.Keywords.Count == 0 ? L("Aprovar sem keyword e ir para a próxima", "Approve without keywords and go on") : L("Aprovar e ir para a próxima", "Approve and go on");
         Restore.IsEnabled = can && (row.Decision is not null || !row.Choice.Equals(row.Suggested));
         UndoButton.IsEnabled = _journal?.CanUndo == true;
     }
@@ -409,7 +413,7 @@ public partial class MainWindow : Window
         try { write(); return true; }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
-            MessageBox.Show(this, "Não consegui gravar, então nada mudou. " + e.Message, Title, MessageBoxButton.OK, MessageBoxImage.Warning);
+            MessageBox.Show(this, L("Não consegui gravar, então nada mudou. ", "I couldn't save, so nothing changed. ") + e.Message, Title, MessageBoxButton.OK, MessageBoxImage.Warning);
             return false;
         }
     }
@@ -466,7 +470,7 @@ public partial class MainWindow : Window
                 (Groups.IsEnabled, ClosedGroups.IsEnabled, Approve.IsEnabled, Restore.IsEnabled) = (false, false, false, false);
                 ContradictionPanel.Visibility = Visibility.Collapsed;
             }
-            Notice(FilterContradictions.IsChecked == true ? "Não há mais nenhuma contradição." : _rows.Values.All(other => other.State == RowState.Approved) ? "Todas as roupas abertas estão aprovadas." : "Todas as roupas desta lista estão aprovadas.");
+            Notice(FilterContradictions.IsChecked == true ? L("Não há mais nenhuma contradição.", "There are no more contradictions.") : _rows.Values.All(other => other.State == RowState.Approved) ? L("Todas as roupas abertas estão aprovadas.", "All open outfits are approved.") : L("Todas as roupas desta lista estão aprovadas.", "All outfits in this list are approved."));
         }
         ShowEmptiness();
     }
@@ -490,25 +494,25 @@ public partial class MainWindow : Window
             if (!ReferenceEquals(only, Selected)) Select(only);
         }
         if (Selected is { } selected) ShowReview(selected);
-        if (keys.Count > 0 && rows.Length == 0) Notice("A última decisão era de uma roupa que não está aberta agora, e foi ela que mudou.");
+        if (keys.Count > 0 && rows.Length == 0) Notice(L("A última decisão era de uma roupa que não está aberta agora, e foi ela que mudou.", "The last decision was for an outfit that is not open now, and that is the one that changed."));
         ShowEmptiness();
         return true;
     }
 
     private void OnImport(object sender, RoutedEventArgs e)
     {
-        var dialog = new OpenFileDialog { Title = "Escolha o arquivo baixado pela tela de rotulagem", Filter = "Rotulagem (*.json)|*.json" };
+        var dialog = new OpenFileDialog { Title = L("Escolha o arquivo baixado pela tela de rotulagem", "Choose the file downloaded from the labeling page"), Filter = L("Rotulagem (*.json)|*.json", "Labels (*.json)|*.json") };
         if (_journal is null || dialog.ShowDialog(this) != true) return;
         try
         {
             var file = LabelFile.Read(File.ReadAllBytes(dialog.FileName));
             var found = file.Labels.Where(label => _rows.ContainsKey(label.Code)).Select(label => (Label: label, Row: _rows[label.Code])).ToArray();
             var fresh = found.Where(pair => pair.Row.Decision is null).ToArray();
-            string details = $"O arquivo tem {file.Labels.Count} roupas marcadas, e {found.Length} estão nesta pasta."
-                + (found.Length > fresh.Length ? $" {found.Length - fresh.Length} já foram mexidas aqui e ficam como estão." : "")
-                + (file.Skipped > 0 ? $" {file.Skipped} não puderam ser aproveitadas." : "");
-            if (fresh.Length == 0) { MessageBox.Show(this, details + " Não há nada para trazer.", Title, MessageBoxButton.OK, MessageBoxImage.Information); return; }
-            if (MessageBox.Show(this, details + $"\n\nTrazer {fresh.Length} como aprovadas? Dá para desfazer tudo com um Ctrl+Z.", Title, MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
+            string details = L($"O arquivo tem {file.Labels.Count} roupas marcadas, e {found.Length} estão nesta pasta.", $"The file has {file.Labels.Count} tagged outfits, and {found.Length} are in this folder.")
+                + (found.Length > fresh.Length ? L($" {found.Length - fresh.Length} já foram mexidas aqui e ficam como estão.", $" {found.Length - fresh.Length} were already changed here and stay as they are.") : "")
+                + (file.Skipped > 0 ? L($" {file.Skipped} não puderam ser aproveitadas.", $" {file.Skipped} could not be used.") : "");
+            if (fresh.Length == 0) { MessageBox.Show(this, details + L(" Não há nada para trazer.", " There is nothing to bring in."), Title, MessageBoxButton.OK, MessageBoxImage.Information); return; }
+            if (MessageBox.Show(this, details + L($"\n\nTrazer {fresh.Length} como aprovadas? Dá para desfazer tudo com um Ctrl+Z.", $"\n\nBring in {fresh.Length} as approved? One Ctrl+Z undoes all of it."), Title, MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
             TakeLabels(file, fresh);
         }
         catch (Exception failure) when (failure is InvalidDataException or IOException or UnauthorizedAccessException)

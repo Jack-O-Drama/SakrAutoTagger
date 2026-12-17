@@ -8,6 +8,7 @@ using Anatomy.Contracts;
 using Anatomy.Formats;
 using Anatomy.GameData;
 using Sakr.Project;
+using static Sakr.Words.Language;
 
 namespace Sakr.Mods;
 
@@ -51,14 +52,14 @@ public sealed partial class ModGarments : IGarmentSource
         var heels = new HashSet<double>();
         foreach (var addon in ModCatalog.Worn(armor).Where(addon => !addon.FirstPersonOnly))
         {
-            if (addon.Issue is not null) throw new InvalidDataException($"Falta uma parte desta roupa no mod ({addon.Id.Plugin} {addon.Id.Local}).");
+            if (addon.Issue is not null) throw new InvalidDataException(L($"Falta uma parte desta roupa no mod ({addon.Id.Plugin} {addon.Id.Local}).", $"Part of this outfit is missing from the mod ({addon.Id.Plugin} {addon.Id.Local})."));
             if (addon.Mesh is not { } mesh) continue;
-            var model = NifReader.Read(reading.Open(mesh) ?? throw new InvalidDataException($"Falta a malha {mesh}. Se a roupa é do BodySlide, gere as malhas dela e abra de novo."));
-            if (model.Shapes.Count == 0) throw new InvalidDataException($"A malha {mesh} está vazia.");
+            var model = NifReader.Read(reading.Open(mesh) ?? throw new InvalidDataException(L($"Falta a malha {mesh}. Se a roupa é do BodySlide, gere as malhas dela e abra de novo.", $"Mesh {mesh} is missing. If the outfit comes from BodySlide, build its meshes and open it again.")));
+            if (model.Shapes.Count == 0) throw new InvalidDataException(L($"A malha {mesh} está vazia.", $"Mesh {mesh} is empty."));
             if (Heel(reading, mesh) is { } height) heels.Add(height);
             foreach (var shape in model.Shapes) Add(shape, addon, armor, reading, skin, parts, display);
         }
-        if (parts.Count == 0) throw new InvalidDataException("Esta peça não tem malha feminina.");
+        if (parts.Count == 0) throw new InvalidDataException(L("Esta peça não tem malha feminina.", "This piece has no female mesh."));
         // Duas alturas diferentes na mesma roupa não dizem qual vale.
         var asset = new GarmentAsset(new(garment.Code, parts), display, heels.Count == 1 ? heels.Single() : null);
         string fingerprint = GarmentFingerprint.Of(asset);

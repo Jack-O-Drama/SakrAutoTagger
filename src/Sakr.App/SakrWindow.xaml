@@ -1,32 +1,32 @@
-<Window x:Class="Sakr.App.SakrWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+<Window x:Class="Sakr.App.SakrWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:local="clr-namespace:Sakr.App"
         Title="SAKR Auto Tagger" Width="640" SizeToContent="Height" ResizeMode="NoResize" WindowStartupLocation="CenterScreen"
         Background="{StaticResource Ground}" Foreground="{StaticResource Ink}" FontFamily="Segoe UI Variable Text, Segoe UI" FontSize="14" UseLayoutRounding="True">
     <Border>
         <StackPanel Margin="28,24,28,26">
-            <TextBlock Text="Para qual SAKR você quer gerar os patches?" FontSize="23" FontWeight="SemiBold" TextWrapping="Wrap" />
+            <TextBlock Text="{local:L 'Para qual SAKR você quer gerar os patches?', 'Which SAKR are your patches for?'}" FontSize="23" FontWeight="SemiBold" TextWrapping="Wrap" />
             <TextBlock x:Name="Found" Style="{StaticResource Reading}" Margin="0,8,0,16" />
-            <Button x:Name="Original" Click="OnOriginal" Padding="0" AutomationProperties.Name="SAKR original">
+            <Button x:Name="Original" Click="OnOriginal" Padding="0" AutomationProperties.Name="{local:L 'SAKR original', 'Original SAKR'}">
                 <DockPanel Width="564">
                     <Border DockPanel.Dock="Left" Width="6" Background="{StaticResource OriginalColor}" CornerRadius="3,0,0,3" />
-                    <TextBlock x:Name="OriginalInUse" DockPanel.Dock="Right" Text="Em uso" FontWeight="SemiBold" Foreground="{StaticResource OriginalColor}" VerticalAlignment="Center" Margin="12,0,20,0" Visibility="Collapsed" />
+                    <TextBlock x:Name="OriginalInUse" DockPanel.Dock="Right" Text="{local:L 'Em uso', 'In use'}" FontWeight="SemiBold" Foreground="{StaticResource OriginalColor}" VerticalAlignment="Center" Margin="12,0,20,0" Visibility="Collapsed" />
                     <StackPanel Margin="18,14,18,15">
-                        <TextBlock Text="SAKR original" FontSize="16" FontWeight="SemiBold" Foreground="{StaticResource OriginalColor}" />
-                        <TextBlock Text="De twistedtrebla, versão 1.1.2. É o que o Sex Harassment e o Sex Attributes procuram." TextWrapping="Wrap" LineHeight="19" Margin="0,4,0,0" />
+                        <TextBlock Text="{local:L 'SAKR original', 'Original SAKR'}" FontSize="16" FontWeight="SemiBold" Foreground="{StaticResource OriginalColor}" />
+                        <TextBlock Text="{local:L 'De twistedtrebla, versão 1.1.2. É o que o Sex Harassment e o Sex Attributes procuram.', 'By twistedtrebla, version 1.1.2. The one Sex Harassment and Sex Attributes look for.'}" TextWrapping="Wrap" LineHeight="19" Margin="0,4,0,0" />
                     </StackPanel>
                 </DockPanel>
             </Button>
             <Button x:Name="Redux" Click="OnRedux" Padding="0" Margin="0,10,0,0" AutomationProperties.Name="SAKR Redux">
                 <DockPanel Width="564">
                     <Border DockPanel.Dock="Left" Width="6" Background="{StaticResource ReduxColor}" CornerRadius="3,0,0,3" />
-                    <TextBlock x:Name="ReduxInUse" DockPanel.Dock="Right" Text="Em uso" FontWeight="SemiBold" Foreground="{StaticResource ReduxColor}" VerticalAlignment="Center" Margin="12,0,20,0" Visibility="Collapsed" />
+                    <TextBlock x:Name="ReduxInUse" DockPanel.Dock="Right" Text="{local:L 'Em uso', 'In use'}" FontWeight="SemiBold" Foreground="{StaticResource ReduxColor}" VerticalAlignment="Center" Margin="12,0,20,0" Visibility="Collapsed" />
                     <StackPanel Margin="18,14,18,15">
                         <TextBlock Text="SAKR Redux" FontSize="16" FontWeight="SemiBold" Foreground="{StaticResource ReduxColor}" />
-                        <TextBlock Text="De Evi1Panda, a partir da versão 1.1.0. Também dá nota para os NPCs." TextWrapping="Wrap" LineHeight="19" Margin="0,4,0,0" />
+                        <TextBlock Text="{local:L 'De Evi1Panda, a partir da versão 1.1.0. Também dá nota para os NPCs.', 'By Evi1Panda, version 1.1.0 and later. Also rates NPCs.'}" TextWrapping="Wrap" LineHeight="19" Margin="0,4,0,0" />
                     </StackPanel>
                 </DockPanel>
             </Button>
             <TextBlock Style="{StaticResource Reading}" Margin="0,16,0,0"
-                       Text="O programa fica com a cor do SAKR em uso e mostra o nome no alto da lista. Clique no nome para trocar. As suas marcações servem para os dois." />
+                       Text="{local:L 'O programa fica com a cor do SAKR em uso e mostra o nome no alto da lista. Clique no nome para trocar. As suas marcações servem para os dois.', 'The program takes the color of the SAKR in use and shows its name above the list. Click the name to change it. Your tags work for both.'}" />
         </StackPanel>
     </Border>
 </Window>

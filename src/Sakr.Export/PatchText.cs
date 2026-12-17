@@ -3,6 +3,7 @@ using System.Text;
 using System.Text.RegularExpressions;
 using Sakr.Classification;
 using Sakr.Review;
+using static Sakr.Words.Language;
 
 namespace Sakr.Export;
 
@@ -16,7 +17,8 @@ public sealed record PatchRule(string Plugin, string LocalId, string Name, Keywo
 /// <summary>Escreve e lê os INIs de armadura do RobCo Patcher, na mesma forma do udSAKR e do Skimpy Armour Keyword Editor.</summary>
 public static partial class PatchText
 {
-    private const string Ours = "// Gerado pelo SAKR Auto Tagger", Target = "// Feito para o ";
+    /// Nas duas línguas, porque um patch pode ser lido por quem usa a outra.
+    private static readonly string[] Ours = ["// Gerado pelo SAKR Auto Tagger", "// Made by SAKR Auto Tagger"], ForRedux = ["// Feito para o SAKR Redux", "// For SAKR Redux"];
 
     /// <summary>Uma regra por roupa, com o nome dela num comentário. Só caracteres simples, porque o RobCo não documenta outra codificação.</summary>
     /// <param name="sakr">De onde saem os códigos das keywords.</param>
@@ -24,10 +26,10 @@ public static partial class PatchText
     {
         var text = new StringBuilder();
         void Line(string line) => text.Append(line).Append("\r\n");
-        if (draft) Line("// RASCUNHO: o SkimpyArmorKeywordResource.esm nao foi conferido. Nao instale.");
-        Line("// Skimpy Armor Keyword Resource (SAKR) para RobCo Patcher");
-        Line($"{Ours} para {Plain(plugin)}. Toda roupa foi aprovada por uma pessoa.");
-        Line(Target + SakrEdition.Label(sakr.Version));
+        if (draft) Line(L("// RASCUNHO: o SkimpyArmorKeywordResource.esm nao foi conferido. Nao instale.", "// DRAFT: SkimpyArmorKeywordResource.esm was not checked. Do not install."));
+        Line(L("// Skimpy Armor Keyword Resource (SAKR) para RobCo Patcher", "// Skimpy Armor Keyword Resource (SAKR) for RobCo Patcher"));
+        Line(L($"{Ours[0]} para {Plain(plugin)}. Toda roupa foi aprovada por uma pessoa.", $"{Ours[1]} for {Plain(plugin)}. Every outfit was approved by a person."));
+        Line(sakr.Version == SakrVersion.Redux ? L(ForRedux[0], ForRedux[1]) : L("// Feito para o SAKR original", "// For the original SAKR"));
         foreach (var rule in rules)
         {
             Line("");
@@ -57,8 +59,8 @@ public static partial class PatchText
     public static SakrVersion? MadeFor(string text)
     {
         string[] comments = [.. text.Split('\n').Select(line => line.Trim().TrimStart('﻿'))];
-        if (comments.Any(line => line.StartsWith(Ours, StringComparison.Ordinal)))
-            return comments.Contains(Target + SakrEdition.Label(SakrVersion.Redux)) ? SakrVersion.Redux : SakrVersion.Original;
+        if (comments.Any(line => Ours.Any(start => line.StartsWith(start, StringComparison.Ordinal))))
+            return comments.Any(ForRedux.Contains) ? SakrVersion.Redux : SakrVersion.Original;
         string[] used = [.. Lines(text).SelectMany(line => line.Keywords).Distinct()];
         bool original = used.Any(id => SakrEdition.Original.Name(id) is not null && SakrEdition.Redux.Name(id) is null);
         bool redux = used.Any(id => SakrEdition.Redux.Name(id) is not null && SakrEdition.Original.Name(id) is null);

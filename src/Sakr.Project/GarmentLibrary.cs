@@ -1,6 +1,7 @@
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
+using static Sakr.Words.Language;
 
 namespace Sakr.Project;
 
@@ -26,9 +27,9 @@ public sealed class GarmentLibrary : IGarmentSource
     /// <exception cref="InvalidDataException">A pasta não é um pacote. A mensagem diz o que falta, pronta para a tela.</exception>
     public static GarmentLibrary Open(string root, FingerprintMemo? memo = null)
     {
-        if (!Directory.Exists(root)) throw new InvalidDataException("Essa pasta não existe mais. Escolha outra.");
+        if (!Directory.Exists(root)) throw new InvalidDataException(L("Essa pasta não existe mais. Escolha outra.", "That folder no longer exists. Choose another."));
         if (!File.Exists(Path.Combine(root, "corpos", "CBBEBody", "meta.json")))
-            throw new InvalidDataException("Falta o corpo de referência (corpos\\CBBEBody). Escolha a pasta que tem uma subpasta por roupa e a subpasta “corpos”.");
+            throw new InvalidDataException(L("Falta o corpo de referência (corpos\\CBBEBody). Escolha a pasta que tem uma subpasta por roupa e a subpasta “corpos”.", "The reference body (corpos\\CBBEBody) is missing. Choose the folder with one subfolder per outfit and the “corpos” subfolder."));
 
         var skipped = Codes(Path.Combine(root, "fora.json"));
         var replacing = Codes(Path.Combine(root, "slot33.json"));
@@ -42,7 +43,7 @@ public sealed class GarmentLibrary : IGarmentSource
             string name = Cell("nome");
             garments.Add(new(code, folder, name.Length > 0 ? name : code, Cell("editor_id"), Cell("mod_pasta"), Cell("plugin"), Cell("autor"), replacing.Contains(code), Cell("id_local")));
         }
-        if (garments.Count == 0) throw new InvalidDataException("Não achei nenhuma roupa nessa pasta.");
+        if (garments.Count == 0) throw new InvalidDataException(L("Não achei nenhuma roupa nessa pasta.", "I found no outfits in that folder."));
         return new(root, [.. garments.OrderBy(g => g.Plugin, StringComparer.OrdinalIgnoreCase).ThenBy(g => g.Name, StringComparer.OrdinalIgnoreCase).ThenBy(g => g.Code, StringComparer.Ordinal)], memo);
     }
 

@@ -1,6 +1,7 @@
 using System.IO;
 using System.Windows;
 using System.Windows.Threading;
+using static Sakr.Words.Language;
 
 namespace Sakr.App;
 
@@ -9,6 +10,7 @@ public partial class App : Application
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
+        English = Settings.Load().English ?? PrefersEnglish(System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName);
         DispatcherUnhandledException += OnFailure;
         // Uso: SakrAutoTagger [pasta]   ou   SakrAutoTagger --teste <saída> <pasta> [--mods <pasta de mods>] <código da roupa>...
         if (e.Args is ["--teste", var output, var package, .. var rest])
@@ -66,6 +68,23 @@ public partial class App : Application
         MainWindow.Show();
     }
 
+    /// <summary>Troca o idioma e abre a janela principal de novo, com as mesmas roupas.</summary>
+    internal static void SwitchLanguage(MainWindow open, string? folder)
+    {
+        English = !English;
+        (Settings.Load() with { English = English }).Save();
+        // A antiga fecha primeiro, para soltar o caderno de decisões. Isso não pode encerrar o programa.
+        var mode = Current.ShutdownMode;
+        Current.ShutdownMode = ShutdownMode.OnExplicitShutdown;
+        var (state, bounds) = (open.WindowState, open.RestoreBounds);
+        open.Close();
+        var window = new MainWindow(folder) { WindowStartupLocation = WindowStartupLocation.Manual, Left = bounds.Left, Top = bounds.Top, Width = bounds.Width, Height = bounds.Height };
+        Current.MainWindow = window;
+        window.Show();
+        window.WindowState = state;
+        Current.ShutdownMode = mode;
+    }
+
     /// Erro que ninguém previu: registra, avisa e mantém o programa aberto.
     private static void OnFailure(object sender, DispatcherUnhandledExceptionEventArgs e)
     {
@@ -73,10 +92,10 @@ public partial class App : Application
         try
         {
             Directory.CreateDirectory(Settings.Home);
-            File.AppendAllText(log, $"{DateTime.Now:u}\n{e.Exception}\n\n");
+            File.AppendAllText(log, $"{DateTime.Now:u} {typeof(App).Assembly.GetName().Version}\n{e.Exception}\n\n");
         }
         catch (Exception failure) when (failure is IOException or UnauthorizedAccessException) { }
-        MessageBox.Show($"Algo deu errado: {e.Exception.Message}\n\nO programa continua aberto. Os detalhes estão em {log}.", "SAKR Auto Tagger", MessageBoxButton.OK, MessageBoxImage.Warning);
+        MessageBox.Show(L($"Algo deu errado: {e.Exception.Message}\n\nO programa continua aberto. Os detalhes estão em {log}.", $"Something went wrong: {e.Exception.Message}\n\nThe program is still open. The details are in {log}."), "SAKR Auto Tagger", MessageBoxButton.OK, MessageBoxImage.Warning);
         e.Handled = true;
     }
 }

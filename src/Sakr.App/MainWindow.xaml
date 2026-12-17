@@ -70,10 +70,10 @@
 
             <DockPanel Background="{StaticResource Panel}">
                 <Button x:Name="SakrButton" DockPanel.Dock="Top" Click="OnChangeSakr" Margin="16,14,16,0" Padding="0" Background="{StaticResource Field}"
-                        ToolTip="Os patches e a nota saem para este SAKR. Clique para trocar.">
+                        ToolTip="{local:L 'Os patches e a nota saem para este SAKR. Clique para trocar.', 'Patches and ratings are made for this SAKR. Click to change.'}">
                     <DockPanel Width="296">
                         <Border DockPanel.Dock="Left" Width="5" Background="{DynamicResource Chosen}" CornerRadius="3,0,0,3" />
-                        <TextBlock DockPanel.Dock="Right" Text="Trocar" Foreground="{StaticResource Soft}" FontSize="13" VerticalAlignment="Center" Margin="10,0,14,0" />
+                        <TextBlock DockPanel.Dock="Right" Text="{local:L 'Trocar', 'Change'}" Foreground="{StaticResource Soft}" FontSize="13" VerticalAlignment="Center" Margin="10,0,14,0" />
                         <StackPanel Margin="12,9,0,10">
                             <TextBlock x:Name="SakrName" FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource Chosen}" />
                             <TextBlock x:Name="SakrOther" Foreground="{StaticResource Guess}" FontSize="13" TextWrapping="Wrap" Margin="0,3,0,0" Visibility="Collapsed" />
@@ -81,40 +81,40 @@
                     </DockPanel>
                 </Button>
                 <Grid DockPanel.Dock="Top" Margin="16,10,16,8">
-                    <TextBox x:Name="Search" TextChanged="OnSearch" AutomationProperties.Name="Procurar roupa" />
-                    <TextBlock x:Name="SearchHint" Text="Procurar por nome, mod ou keyword" Foreground="{StaticResource Soft}" Margin="12,0" VerticalAlignment="Center" IsHitTestVisible="False" TextTrimming="CharacterEllipsis" />
+                    <TextBox x:Name="Search" TextChanged="OnSearch" AutomationProperties.Name="{local:L 'Procurar roupa', 'Search outfits'}" />
+                    <TextBlock x:Name="SearchHint" Text="{local:L 'Procurar por nome, mod ou keyword', 'Search by name, mod or keyword'}" Foreground="{StaticResource Soft}" Margin="12,0" VerticalAlignment="Center" IsHitTestVisible="False" TextTrimming="CharacterEllipsis" />
                 </Grid>
                 <WrapPanel DockPanel.Dock="Top" Margin="14,0,10,4">
-                    <RadioButton x:Name="FilterAll" Content="Todas" IsChecked="True" Style="{StaticResource Filter}" Checked="OnFilter" GroupName="Filter" />
-                    <RadioButton x:Name="FilterPending" Content="Por conferir" Style="{StaticResource Filter}" Checked="OnFilter" GroupName="Filter" />
-                    <RadioButton x:Name="FilterApproved" Content="Aprovadas" Style="{StaticResource Filter}" Checked="OnFilter" GroupName="Filter" />
-                    <RadioButton x:Name="FilterContradictions" Content="Contradições" Style="{StaticResource Filter}" Checked="OnFilter" GroupName="Filter" Visibility="Collapsed"
-                                 ToolTip="Aprovadas em que a mesma peça está marcada de outro jeito em outra roupa." />
+                    <RadioButton x:Name="FilterAll" Content="{local:L 'Todas', 'All'}" IsChecked="True" Style="{StaticResource Filter}" Checked="OnFilter" GroupName="Filter" />
+                    <RadioButton x:Name="FilterPending" Content="{local:L 'Por conferir', 'To review'}" Style="{StaticResource Filter}" Checked="OnFilter" GroupName="Filter" />
+                    <RadioButton x:Name="FilterApproved" Content="{local:L 'Aprovadas', 'Approved'}" Style="{StaticResource Filter}" Checked="OnFilter" GroupName="Filter" />
+                    <RadioButton x:Name="FilterContradictions" Content="{local:L 'Contradições', 'Contradictions'}" Style="{StaticResource Filter}" Checked="OnFilter" GroupName="Filter" Visibility="Collapsed"
+                                 ToolTip="{local:L 'Aprovadas em que a mesma peça está marcada de outro jeito em outra roupa.', 'Approved outfits where the same piece is tagged differently in another outfit.'}" />
                 </WrapPanel>
-                <Button x:Name="Batch" DockPanel.Dock="Bottom" Content="Conferir várias de uma vez" Click="OnBatch" Margin="16,10,16,12" IsEnabled="False" ToolTipService.ShowOnDisabled="True" />
+                <Button x:Name="Batch" DockPanel.Dock="Bottom" Content="{local:L 'Conferir várias de uma vez', 'Review several at once'}" Click="OnBatch" Margin="16,10,16,12" IsEnabled="False" ToolTipService.ShowOnDisabled="True" />
                 <Grid>
                     <ListBox x:Name="Garments" ItemTemplate="{StaticResource GarmentLine}" SelectionChanged="OnSelect" Background="Transparent" Foreground="{StaticResource Ink}" BorderThickness="0" Padding="0"
                              ScrollViewer.HorizontalScrollBarVisibility="Disabled" ScrollViewer.CanContentScroll="True" VirtualizingPanel.IsVirtualizing="True"
                              VirtualizingPanel.IsVirtualizingWhenGrouping="True" VirtualizingPanel.VirtualizationMode="Recycling" VirtualizingPanel.ScrollUnit="Pixel"
-                             AutomationProperties.Name="Roupas">
+                             AutomationProperties.Name="{local:L 'Roupas', 'Outfits'}">
                         <ListBox.GroupStyle>
                             <GroupStyle HeaderTemplate="{StaticResource PluginHeader}" />
                         </ListBox.GroupStyle>
                     </ListBox>
-                    <TextBlock x:Name="NothingFound" Text="Nenhuma roupa aqui. Mude o filtro ou a busca." Style="{StaticResource Reading}" Margin="20,18" VerticalAlignment="Top" Visibility="Collapsed" />
+                    <TextBlock x:Name="NothingFound" Text="{local:L 'Nenhuma roupa aqui. Mude o filtro ou a busca.', 'No outfits here. Change the filter or the search.'}" Style="{StaticResource Reading}" Margin="20,18" VerticalAlignment="Top" Visibility="Collapsed" />
                 </Grid>
             </DockPanel>
 
             <DockPanel Grid.Column="1" Background="{StaticResource Ground}">
                 <WrapPanel DockPanel.Dock="Bottom" Margin="12,10,4,4">
-                    <Button x:Name="Front" Content="Frente" ToolTip="Tecla F" Click="OnView" Tag="0,0" Margin="0,0,6,6" />
-                    <Button x:Name="Back" Content="Costas" ToolTip="Tecla C" Click="OnView" Tag="180,0" Margin="0,0,6,6" />
-                    <Button x:Name="Side" Content="Lado" ToolTip="Tecla L" Click="OnView" Tag="90,0" Margin="0,0,6,6" />
-                    <Button x:Name="Below" Content="De baixo" ToolTip="Tecla D" Click="OnView" Tag="0,55" Margin="0,0,20,6" />
-                    <ToggleButton x:Name="BodyToggle" Content="Corpo" ToolTip="Mostra ou esconde o corpo. Tecla B" IsChecked="True" Click="OnToggle" Margin="0,0,6,6" />
-                    <ToggleButton x:Name="TextureToggle" Content="Textura" ToolTip="Sem textura, cada parte ganha uma cor. Tecla T" IsChecked="True" Click="OnToggle" Margin="0,0,6,6" />
-                    <ToggleButton x:Name="CloseToggle" Content="Aproximar na roupa" ToolTip="Tecla A" Click="OnToggle" Margin="0,0,6,6" />
-                    <ToggleButton x:Name="TurnToggle" Content="Girar" ToolTip="Gira sozinha. Tecla G" Click="OnToggle" Margin="0,0,6,6" />
+                    <Button x:Name="Front" Content="{local:L 'Frente', 'Front'}" ToolTip="{local:L 'Tecla F', 'F key'}" Click="OnView" Tag="0,0" Margin="0,0,6,6" />
+                    <Button x:Name="Back" Content="{local:L 'Costas', 'Back'}" ToolTip="{local:L 'Tecla C', 'C key'}" Click="OnView" Tag="180,0" Margin="0,0,6,6" />
+                    <Button x:Name="Side" Content="{local:L 'Lado', 'Side'}" ToolTip="{local:L 'Tecla L', 'L key'}" Click="OnView" Tag="90,0" Margin="0,0,6,6" />
+                    <Button x:Name="Below" Content="{local:L 'De baixo', 'From below'}" ToolTip="{local:L 'Tecla D', 'D key'}" Click="OnView" Tag="0,55" Margin="0,0,20,6" />
+                    <ToggleButton x:Name="BodyToggle" Content="{local:L 'Corpo', 'Body'}" ToolTip="{local:L 'Mostra ou esconde o corpo. Tecla B', 'Shows or hides the body. B key'}" IsChecked="True" Click="OnToggle" Margin="0,0,6,6" />
+                    <ToggleButton x:Name="TextureToggle" Content="{local:L 'Textura', 'Texture'}" ToolTip="{local:L 'Sem textura, cada parte ganha uma cor. Tecla T', 'Without textures, each part gets a color. T key'}" IsChecked="True" Click="OnToggle" Margin="0,0,6,6" />
+                    <ToggleButton x:Name="CloseToggle" Content="{local:L 'Aproximar na roupa', 'Zoom to outfit'}" ToolTip="{local:L 'Tecla A', 'A key'}" Click="OnToggle" Margin="0,0,6,6" />
+                    <ToggleButton x:Name="TurnToggle" Content="{local:L 'Girar', 'Spin'}" ToolTip="{local:L 'Gira sozinha. Tecla G', 'Turns by itself. G key'}" Click="OnToggle" Margin="0,0,6,6" />
                 </WrapPanel>
                 <TextBlock x:Name="ViewNotice" DockPanel.Dock="Bottom" Style="{StaticResource Reading}" Margin="14,10,14,0" Visibility="Collapsed" />
                 <local:ViewportHost x:Name="Viewport" />
@@ -124,10 +124,10 @@
                 <Border DockPanel.Dock="Bottom" BorderBrush="{StaticResource Line}" BorderThickness="0,1,0,0" Padding="22,13,22,14">
                     <StackPanel>
                         <TextBlock x:Name="Standing" TextWrapping="Wrap" LineHeight="19" Margin="0,0,0,10" />
-                        <Button x:Name="Approve" Style="{StaticResource Main}" Click="OnApprove" ToolTip="Tecla Enter" />
+                        <Button x:Name="Approve" Style="{StaticResource Main}" Click="OnApprove" ToolTip="{local:L 'Tecla Enter', 'Enter key'}" />
                         <DockPanel Margin="0,8,0,0">
-                            <Button x:Name="UndoButton" DockPanel.Dock="Left" Content="Desfazer" Click="OnUndo" ToolTip="Ctrl+Z. Para refazer, Ctrl+Y" Margin="0,0,8,0" />
-                            <Button x:Name="Restore" Content="Voltar para a sugestão" Click="OnRestore" />
+                            <Button x:Name="UndoButton" DockPanel.Dock="Left" Content="{local:L 'Desfazer', 'Undo'}" Click="OnUndo" ToolTip="{local:L 'Ctrl+Z. Para refazer, Ctrl+Y', 'Ctrl+Z. To redo, Ctrl+Y'}" Margin="0,0,8,0" />
+                            <Button x:Name="Restore" Content="{local:L 'Voltar para a sugestão', 'Back to the suggestion'}" Click="OnRestore" />
                         </DockPanel>
                     </StackPanel>
                 </Border>
@@ -135,25 +135,25 @@
                     <StackPanel Margin="0,0,10,0">
                         <TextBlock x:Name="GarmentName" FontSize="23" FontWeight="SemiBold" TextWrapping="Wrap" LineHeight="29" />
                         <TextBlock x:Name="GarmentOrigin" Style="{StaticResource Reading}" Margin="0,4,0,0" />
-                        <TextBlock x:Name="Score" TextWrapping="Wrap" Margin="0,12,0,0" ToolTip="De 0, toda vestida, a 100, nua. É a nota que o SAKR daria só com esta peça, no ajuste padrão." />
+                        <TextBlock x:Name="Score" TextWrapping="Wrap" Margin="0,12,0,0" ToolTip="{local:L 'De 0, toda vestida, a 100, nua. É a nota que o SAKR daria só com esta peça, no ajuste padrão.', 'From 0, fully dressed, to 100, naked. This is the rating SAKR would give with only this piece on, using the default settings.'}" />
                         <TextBlock x:Name="State" TextWrapping="Wrap" LineHeight="20" Margin="0,12,0,0" Visibility="Collapsed" />
                         <Border x:Name="ContradictionPanel" BorderBrush="{DynamicResource Chosen}" BorderThickness="3,0,0,0" Padding="12,2,0,2" Margin="0,16,0,0" Visibility="Collapsed">
                             <StackPanel>
-                                <TextBlock Text="Diferente de outra roupa sua" FontSize="16" FontWeight="SemiBold" Margin="0,0,0,6" />
+                                <TextBlock Text="{local:L 'Diferente de outra roupa sua', 'Different from another outfit of yours'}" FontSize="16" FontWeight="SemiBold" Margin="0,0,0,6" />
                                 <ItemsControl x:Name="ContradictionLines" ItemTemplate="{StaticResource DoubtLine}" Focusable="False" />
-                                <Button x:Name="KeepButton" Content="Está certo assim" Click="OnKeep" HorizontalAlignment="Left" Margin="0,6,0,0" ToolTip="Guarda a marcação como está e não avisa mais sobre isto." />
+                                <Button x:Name="KeepButton" Content="{local:L 'Está certo assim', 'This is right'}" Click="OnKeep" HorizontalAlignment="Left" Margin="0,6,0,0" ToolTip="{local:L 'Guarda a marcação como está e não avisa mais sobre isto.', 'Keeps the tags as they are and stops warning about this.'}" />
                             </StackPanel>
                         </Border>
                         <ItemsControl x:Name="Groups" ItemTemplate="{StaticResource GroupCard}" Margin="0,16,0,0" Focusable="False" />
                         <Border BorderBrush="{StaticResource Line}" BorderThickness="0,1,0,0" Padding="0,12,0,0">
                             <StackPanel>
-                                <TextBlock Text="Acrescentar outra parte" Foreground="{StaticResource Soft}" Margin="0,0,0,8" />
+                                <TextBlock Text="{local:L 'Acrescentar outra parte', 'Add another part'}" Foreground="{StaticResource Soft}" Margin="0,0,0,8" />
                                 <ItemsControl x:Name="ClosedGroups" ItemTemplate="{StaticResource ClosedGroup}" ItemsPanel="{StaticResource Wrapped}" Focusable="False" />
                             </StackPanel>
                         </Border>
                         <StackPanel x:Name="DoubtPanel" Visibility="Collapsed" Margin="0,10,0,0">
                             <Border BorderBrush="{StaticResource Line}" BorderThickness="0,1,0,0" Padding="0,12,0,8">
-                                <TextBlock Text="Vale conferir" FontSize="16" FontWeight="SemiBold" />
+                                <TextBlock Text="{local:L 'Vale conferir', 'Worth checking'}" FontSize="16" FontWeight="SemiBold" />
                             </Border>
                             <ItemsControl x:Name="Doubts" ItemTemplate="{StaticResource DoubtLine}" Focusable="False" />
                         </StackPanel>
@@ -162,13 +162,14 @@
             </DockPanel>
 
             <DockPanel Grid.Row="1" Grid.ColumnSpan="3" Background="{StaticResource Field}" LastChildFill="True">
-                <Button x:Name="Export" DockPanel.Dock="Right" Content="Gerar patch" Click="OnExport" Margin="0,6,10,6" Padding="10,3" ToolTip="Mostra o patch do RobCo com as roupas aprovadas, antes de gravar." />
-                <Button x:Name="OpenOther" DockPanel.Dock="Right" Content="Abrir pasta" Click="OnOpen" Margin="0,6,6,6" Padding="10,3" ToolTip="Abre uma pasta de roupas já preparada." />
-                <Button x:Name="OpenOtherMods" DockPanel.Dock="Right" Content="Abrir mods" Click="OnOpenMods" Margin="10,6,6,6" Padding="10,3" ToolTip="Escolhe o perfil e os mods do Mod Organizer 2." />
-                <Button x:Name="Import" DockPanel.Dock="Right" Content="Importar rotulagem" Click="OnImport" Margin="10,6,0,6" Padding="10,3" ToolTip="Traz como aprovadas as roupas que você já marcou na tela de rotulagem." />
+                <Button x:Name="Export" DockPanel.Dock="Right" Content="{local:L 'Gerar patch', 'Make patch'}" Click="OnExport" Margin="0,6,10,6" Padding="10,3" ToolTip="{local:L 'Mostra o patch do RobCo com as roupas aprovadas, antes de gravar.', 'Shows the RobCo patch with the approved outfits before saving.'}" />
+                <Button x:Name="OpenOther" DockPanel.Dock="Right" Content="{local:L 'Abrir pasta', 'Open folder'}" Click="OnOpen" Margin="0,6,6,6" Padding="10,3" ToolTip="{local:L 'Abre uma pasta de roupas já preparada.', 'Opens a prepared outfit folder.'}" />
+                <Button x:Name="OpenOtherMods" DockPanel.Dock="Right" Content="{local:L 'Abrir mods', 'Open mods'}" Click="OnOpenMods" Margin="10,6,6,6" Padding="10,3" ToolTip="{local:L 'Escolhe o perfil e os mods do Mod Organizer 2.', 'Chooses the profile and mods from Mod Organizer 2.'}" />
+                <Button x:Name="Import" DockPanel.Dock="Right" Content="{local:L 'Importar rotulagem', 'Import labels'}" Click="OnImport" Margin="10,6,0,6" Padding="10,3" ToolTip="{local:L 'Traz como aprovadas as roupas que você já marcou na tela de rotulagem.', 'Brings in as approved the outfits you already tagged on the labeling page.'}" />
+                <Button x:Name="LanguageButton" DockPanel.Dock="Right" Content="{local:L 'English', 'Português'}" Click="OnLanguage" Margin="10,6,0,6" Padding="10,3" ToolTip="{local:L 'Use the program in English', 'Usar o programa em português'}" />
                 <TextBlock x:Name="Adapter" DockPanel.Dock="Right" Foreground="{StaticResource Soft}" VerticalAlignment="Center" FontSize="13" Margin="10,0" />
                 <ProgressBar x:Name="Progress" DockPanel.Dock="Left" Width="180" Height="6" Margin="16,0,12,0" VerticalAlignment="Center" Foreground="{StaticResource Soft}" Background="{StaticResource Raised}"
-                             BorderThickness="0" AutomationProperties.Name="Andamento da análise" />
+                             BorderThickness="0" AutomationProperties.Name="{local:L 'Andamento da análise', 'Analysis progress'}" />
                 <TextBlock x:Name="ProgressText" Foreground="{StaticResource Soft}" VerticalAlignment="Center" FontSize="13" TextTrimming="CharacterEllipsis" />
             </DockPanel>
         </Grid>
@@ -177,12 +178,13 @@
             <StackPanel MaxWidth="560" VerticalAlignment="Center" Margin="32">
                 <TextBlock Text="SAKR Auto Tagger" FontSize="32" FontWeight="SemiBold" />
                 <TextBlock Style="{StaticResource Reading}" FontSize="15" LineHeight="23" Margin="0,12,0,0"
-                           Text="Veja cada roupa em 3D e as keywords do SAKR sugeridas para ela, com o motivo de cada uma. O programa só lê: nada nos seus mods é alterado." />
+                           Text="{local:L 'Veja cada roupa em 3D e as keywords do SAKR sugeridas para ela, com o motivo de cada uma. O programa só lê: nada nos seus mods é alterado.', 'See each outfit in 3D with the SAKR keywords suggested for it and the reason for each one. The program only reads: nothing in your mods is changed.'}" />
                 <TextBlock x:Name="WelcomeSakr" FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource Chosen}" Margin="0,18,0,0" />
                 <StackPanel Orientation="Horizontal" Margin="0,18,0,0">
-                    <Button x:Name="OpenModsButton" Content="Abrir mods do Mod Organizer" Style="{StaticResource Main}" Click="OnOpenMods" />
-                    <Button x:Name="OpenButton" Content="Abrir pasta de roupas" Margin="10,0,0,0" Click="OnOpen" />
+                    <Button x:Name="OpenModsButton" Content="{local:L 'Abrir mods do Mod Organizer', 'Open mods from Mod Organizer'}" Style="{StaticResource Main}" Click="OnOpenMods" />
+                    <Button x:Name="OpenButton" Content="{local:L 'Abrir pasta de roupas', 'Open outfit folder'}" Margin="10,0,0,0" Click="OnOpen" />
                 </StackPanel>
+                <Button x:Name="WelcomeLanguage" Content="{local:L 'English', 'Português'}" Click="OnLanguage" HorizontalAlignment="Left" Margin="0,22,0,0" Padding="10,3" Background="Transparent" ToolTip="{local:L 'Use the program in English', 'Usar o programa em português'}" />
                 <TextBlock x:Name="WelcomeNotice" TextWrapping="Wrap" LineHeight="20" Margin="0,18,0,0" />
             </StackPanel>
         </Grid>

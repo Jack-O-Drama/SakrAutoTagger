@@ -1,5 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
+    <ProjectReference Include="../Sakr.Words/Sakr.Words.csproj" />
     <ProjectReference Include="../Sakr.Classification/Sakr.Classification.csproj" />
   </ItemGroup>
 </Project>

@@ -15,6 +15,7 @@
     <Project Path="src/Sakr.Rendering/Sakr.Rendering.csproj" />
     <Project Path="src/Sakr.Review/Sakr.Review.csproj" />
     <Project Path="src/Sakr.Scene/Sakr.Scene.csproj" />
+    <Project Path="src/Sakr.Words/Sakr.Words.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Anatomy.Parity/Anatomy.Parity.csproj" />

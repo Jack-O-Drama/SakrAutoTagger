@@ -3,6 +3,7 @@ using System.Security.Cryptography;
 using System.Text.Json;
 using Anatomy.Contracts;
 using Sakr.Classification;
+using static Sakr.Words.Language;
 
 namespace Sakr.Project;
 
@@ -115,7 +116,7 @@ public static class Contradictions
             Marked[] against = [.. worn[!has]];
             if (against.Length <= worn[has].Count() + (has ? 1 : 0)) continue;
             string title = KeywordText.Group(group);
-            yield return new($"{one.Key}|{tight.Name}|{has}", has ? $"{title} Tight: você não marcou na mesma peça em {Names(against)}." : $"{title} Tight: você marcou na mesma peça em {Names(against)}, e aqui não.");
+            yield return new($"{one.Key}|{tight.Name}|{has}", has ? L($"{title} Tight: você não marcou na mesma peça em {Names(against)}.", $"{title} Tight: you did not tag it on the same piece in {Names(against)}.") : L($"{title} Tight: você marcou na mesma peça em {Names(against)}, e aqui não.", $"{title} Tight: you tagged it on the same piece in {Names(against)}, but not here."));
         }
     }
 
@@ -126,18 +127,22 @@ public static class Contradictions
         int agree = others.Count(other => Types(other, groups) == mine);
         var against = others.Where(other => Types(other, groups) != mine).GroupBy(other => Types(other, groups)).OrderByDescending(group => group.Count()).ThenBy(group => group.Key, StringComparer.Ordinal).FirstOrDefault();
         if (against is null || against.Count() <= agree) yield break;
-        yield return new($"{one.Key}|{groups[0]}|{mine}|{against.Key}", $"{(against.Key.Length == 0 ? "Nada marcado" : against.Key)}: foi assim que você deixou as mesmas peças em {Names([.. against])}. Aqui está {(mine.Length == 0 ? "sem nada" : mine)}.");
+        yield return new($"{one.Key}|{groups[0]}|{mine}|{against.Key}", L($"{(against.Key.Length == 0 ? "Nada marcado" : against.Key)}: foi assim que você deixou as mesmas peças em {Names([.. against])}. Aqui está {(mine.Length == 0 ? "sem nada" : mine)}.",
+            $"{(against.Key.Length == 0 ? "Nothing tagged" : Shown(against.First(), groups))}: that is how you left the same pieces in {Names([.. against])}. Here it is {(mine.Length == 0 ? "empty" : Shown(one, groups))}."));
     }
 
     private static SakrKeyword? Base(Marked garment, SakrGroup group) => garment.Choice.FirstOrDefault(k => k.Group == group && k.IsBase);
 
-    private static string Types(Marked garment, SakrGroup[] groups) => string.Join(" e ", groups.Select(group => Base(garment, group)).OfType<SakrKeyword>().Select(k => $"{KeywordText.Group(k.Group)} {KeywordText.Name(k)}"));
+    /// Faz parte do que fica gravado quando a pessoa aceita uma contradição: não muda com o idioma.
+    private static string Types(Marked garment, SakrGroup[] groups) => string.Join(" e ", groups.Select(group => Base(garment, group)).OfType<SakrKeyword>().Select(k => $"{KeywordText.Portuguese(k.Group)} {KeywordText.Name(k)}"));
+
+    private static string Shown(Marked garment, SakrGroup[] groups) => string.Join(L(" e ", " and "), groups.Select(group => Base(garment, group)).OfType<SakrKeyword>().Select(k => $"{KeywordText.Group(k.Group)} {KeywordText.Name(k)}"));
 
     private static string Names(Marked[] garments) => garments.Length switch
     {
         1 => garments[0].Title,
-        2 => $"{garments[0].Title} e {garments[1].Title}",
-        var count => $"{garments[0].Title} e mais {count - 1}",
+        2 => L($"{garments[0].Title} e {garments[1].Title}", $"{garments[0].Title} and {garments[1].Title}"),
+        var count => L($"{garments[0].Title} e mais {count - 1}", $"{garments[0].Title} and {count - 1} more"),
     };
 }
 

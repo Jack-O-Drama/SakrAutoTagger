@@ -1,6 +1,7 @@
 using System.Text.RegularExpressions;
 using Sakr.Classification;
 using Sakr.Review;
+using static Sakr.Words.Language;
 
 namespace Sakr.Export;
 
@@ -38,7 +39,7 @@ public sealed partial class ModsFolder
     /// <exception cref="InvalidDataException">Não parece uma pasta de mods.</exception>
     public static ModsFolder Scan(string root, IEnumerable<string> plugins, string? gameData = null)
     {
-        if (!Directory.Exists(root)) throw new InvalidDataException("Essa pasta não existe mais. Escolha outra.");
+        if (!Directory.Exists(root)) throw new InvalidDataException(L("Essa pasta não existe mais. Escolha outra.", "That folder no longer exists. Choose another."));
         var wanted = plugins.ToHashSet(StringComparer.OrdinalIgnoreCase);
         var installed = new List<SakrEdition>();
         bool unknown = false;
@@ -50,7 +51,7 @@ public sealed partial class ModsFolder
         bool looksLikeMods = false, robCo = false;
         foreach (string folder in Folders(root, data))
         {
-            string mod = folder == data ? "pasta Data do jogo" : Path.GetFileName(folder);
+            string mod = folder == data ? L("pasta Data do jogo", "the game's Data folder") : Path.GetFileName(folder);
             foreach (string file in Directory.EnumerateFiles(folder))
             {
                 string name = Path.GetFileName(file);
@@ -76,7 +77,7 @@ public sealed partial class ModsFolder
             looksLikeMods |= folder != data;
             patches.AddRange(Directory.EnumerateFiles(armor, "*.ini", SearchOption.AllDirectories).Select(file => (mod, Path.GetFileName(file), File.ReadAllText(file))));
         }
-        if (!looksLikeMods) throw new InvalidDataException("Não achei nenhum mod nessa pasta. Escolha a pasta “mods” do Mod Organizer 2.");
+        if (!looksLikeMods) throw new InvalidDataException(L("Não achei nenhum mod nessa pasta. Escolha a pasta “mods” do Mod Organizer 2.", "I found no mods in that folder. Choose the “mods” folder of Mod Organizer 2."));
 
         // Sem pista no arquivo, vale a versão instalada. Na dúvida, o original, que é bem mais velho.
         var usual = installed.Count == 1 ? installed[0].Version : SakrVersion.Original;

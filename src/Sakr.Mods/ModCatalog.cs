@@ -1,5 +1,6 @@
 using Anatomy.GameData;
 using Sakr.Project;
+using static Sakr.Words.Language;
 
 namespace Sakr.Mods;
 
@@ -40,7 +41,7 @@ public sealed partial class ModCatalog
     {
         var files = Mo2Profile.ReadGarments(instance, profile, progress, cancellation);
         cancellation.ThrowIfCancellationRequested();
-        progress?.Invoke($"Lendo as roupas de {files.Plugins.Count} plugins");
+        progress?.Invoke(L($"Lendo as roupas de {files.Plugins.Count} plugins", $"Reading the outfits of {files.Plugins.Count} plugins"));
         var read = PluginReader.Read(files);
         var garments = new List<EquippedArmor>();
         int unnamed = 0, accessories = 0;

@@ -1,4 +1,5 @@
 using Sakr.Classification;
+using static Sakr.Words.Language;
 
 namespace Sakr.Project;
 
@@ -33,8 +34,8 @@ public static class ReviewBatch
     };
 
     /// <summary>Por que desconfiar desta keyword, numa frase curta. Nulo quando não há motivo conhecido.</summary>
-    public static string? Caution(Suggestion suggestion) => suggestion.Keyword.Name == "braBikini" ? "Confira: pode ser alça, cachecol ou blusa curta"
-        : KeywordText.IsGuess(suggestion) ? $"{KeywordText.Group(suggestion.Keyword.Group)} {KeywordText.Name(suggestion.Keyword)} é palpite" : null;
+    public static string? Caution(Suggestion suggestion) => suggestion.Keyword.Name == "braBikini" ? L("Confira: pode ser alça, cachecol ou blusa curta", "Check it: it may be a strap, a scarf or a short top")
+        : KeywordText.IsGuess(suggestion) ? L($"{KeywordText.Group(suggestion.Keyword.Group)} {KeywordText.Name(suggestion.Keyword)} é palpite", $"{KeywordText.Group(suggestion.Keyword.Group)} {KeywordText.Name(suggestion.Keyword)} is a guess") : null;
 
     /// <param name="Suggestion">A sugestão de todas as roupas da página. Nulo quando a página mistura sugestões raras.</param>
     public sealed record Page<T>(string? Suggestion, IReadOnlyList<T> Items);

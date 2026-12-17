@@ -2,6 +2,7 @@ using System.Windows;
 using System.Windows.Interop;
 using Sakr.Export;
 using Sakr.Review;
+using static Sakr.Words.Language;
 
 namespace Sakr.App;
 
@@ -17,9 +18,9 @@ public partial class SakrWindow : Window
         InitializeComponent();
         Found.Text = installed switch
         {
-            [var one] => $"No seu Mod Organizer está ligado o {SakrEdition.Label(one)}.",
-            { Count: > 1 } => "No seu Mod Organizer há perfis com cada um dos dois.",
-            _ => "Escolha o que está instalado no seu Mod Organizer.",
+            [var one] => L($"No seu Mod Organizer está ligado o {SakrEdition.Label(one)}.", $"Your Mod Organizer has {SakrEdition.Label(one)} enabled."),
+            { Count: > 1 } => L("No seu Mod Organizer há perfis com cada um dos dois.", "Your Mod Organizer has profiles with each of the two."),
+            _ => L("Escolha o que está instalado no seu Mod Organizer.", "Choose the one installed in your Mod Organizer."),
         };
         OriginalInUse.Visibility = current == SakrVersion.Original ? Visibility.Visible : Visibility.Collapsed;
         ReduxInUse.Visibility = current == SakrVersion.Redux ? Visibility.Visible : Visibility.Collapsed;

@@ -3,6 +3,7 @@ using System.Globalization;
 using Sakr.Classification;
 using Sakr.Project;
 using Sakr.Review;
+using static Sakr.Words.Language;
 
 namespace Sakr.App;
 
@@ -24,7 +25,7 @@ public sealed class GarmentRow(GarmentEntry garment, FingerprintMemo memo) : INo
 
     public GarmentEntry Garment { get; } = garment;
     public string Title => Garment.Name;
-    public string Plugin => Garment.Plugin.Length > 0 ? Garment.Plugin : "Sem dados do mod";
+    public string Plugin => Garment.Plugin.Length > 0 ? Garment.Plugin : L("Sem dados do mod", "No mod data");
     public GarmentAnalysis? Analysis { get; private set; }
     public string? Failure { get; private set; }
     public string Fingerprint { get; private set; } = "";
@@ -56,9 +57,9 @@ public sealed class GarmentRow(GarmentEntry garment, FingerprintMemo memo) : INo
         _ => false,
     };
 
-    public string Mark => State switch { RowState.Approved => "✓", RowState.Edited => "Mudada", RowState.Changed => "Conferir de novo", _ => "" };
+    public string Mark => State switch { RowState.Approved => "✓", RowState.Edited => L("Mudada", "Changed"), RowState.Changed => L("Conferir de novo", "Review again"), _ => "" };
     public string Summary => Decision is not null ? KeywordText.Summary(Decision.Choice.Keywords)
-        : Analysis is not null ? KeywordText.Summary(Analysis.Suggestions) : Failure is not null ? "Não deu para analisar" : "Na fila";
+        : Analysis is not null ? KeywordText.Summary(Analysis.Suggestions) : Failure is not null ? L("Não deu para analisar", "Could not be analyzed") : L("Na fila", "In line");
 
     public void Finish(AnalysisQueue.Finished finished)
     {
@@ -105,7 +106,7 @@ public sealed class GroupView : INotifyPropertyChanged
         var chips = SakrCatalog.All.Where(k => k.Group == group).Select(k => new ChipView(k, suggestions.FirstOrDefault(s => s.Keyword == k))).ToArray();
         (Bases, Tags) = ([.. chips.Where(c => c.Keyword.IsBase)], [.. chips.Where(c => !c.Keyword.IsBase)]);
         Reasons = [.. suggestions.OrderByDescending(s => s.Keyword.IsBase).Select(s =>
-            $"{KeywordText.Name(s.Keyword)}{(KeywordText.IsGuess(s) ? " (palpite)" : "")}: {LowerFirst(string.Join(". ", s.For.Select(e => e.Text)))}.")];
+            $"{KeywordText.Name(s.Keyword)}{(KeywordText.IsGuess(s) ? L(" (palpite)", " (guess)") : "")}: {LowerFirst(string.Join(". ", s.For.Select(e => Engine(e.Text))))}.")];
         IsOpen = suggestions.Length > 0;
     }
 
@@ -138,7 +139,7 @@ public sealed class ChipView(SakrKeyword keyword, Suggestion? suggestion) : INot
     public bool IsAllowed { get; private set; } = true;
     public bool IsGuess { get; } = suggestion is not null && KeywordText.IsGuess(suggestion);
     public string Help { get; } = string.Join("\n", new[] { KeywordText.Meaning(keyword), keyword.EditorId }.Concat(
-        suggestion?.For.Where(e => e.Measured is not null).Select(e => $"{e.Text}: medida {e.Measured!.Value.Value:0.##}, limite {e.Measured.Value.Limit:0.##}") ?? []));
+        suggestion?.For.Where(e => e.Measured is not null).Select(e => L($"{e.Text}: medida {e.Measured!.Value.Value:0.##}, limite {e.Measured.Value.Limit:0.##}", $"{Engine(e.Text)}: measured {e.Measured.Value.Value:0.##}, limit {e.Measured.Value.Limit:0.##}")) ?? []));
 
     public void Show(KeywordChoice choice)
     {

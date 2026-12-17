@@ -175,6 +175,38 @@ internal static class SelfTest
         File.WriteAllText(Path.Combine(output, "sugestoes.json"), JsonSerializer.Serialize(window.Rows.Where(row => row.Analysis is not null).DistinctBy(row => row.Garment.Key)
             .ToDictionary(row => row.Garment.Key, row => string.Join(' ', row.Suggested.Names))));
         window.Close();
+
+        // 3. As mesmas telas nas duas línguas, para ver se algum texto não cabe. As análises já estão guardadas.
+        bool before = Words.Language.English;
+        foreach (string language in new[] { "pt", "en" })
+        {
+            Words.Language.English = language == "en";
+            clock.Restart();
+            var main = new MainWindow(null);
+            main.Show();
+            while ((main.Rows.Count == 0 || main.Done < main.Rows.Count) && clock.Elapsed < TimeSpan.FromMinutes(5)) await Task.Delay(200);
+            var row = main.Rows.Where(row => row.Analysis is not null).MaxBy(row => row.Suggested.Keywords.Count + 3 * row.Analysis!.Suggestions.Doubts.Count)!;
+            await Display(main, row);
+            Photograph(main, output, $"q1-{language}-principal");
+            var list = new ModsWindow([], catalog);
+            list.Show();
+            await Idle();
+            Photograph(list, output, $"q2-{language}-mods");
+            list.Close();
+            var export = new ExportWindow([.. main.Rows.Where(row => row.Suggested.Keywords.Count > 0).Take(30).Select(row => new Sakr.Export.PatchGarment(row.Garment.Plugin, row.Garment.LocalId, row.Garment.Name, row.Suggested))], 5);
+            export.Show();
+            await export.ScanAsync(catalog.Instance.Mods);
+            await Idle();
+            Photograph(export, output, $"q3-{language}-patch");
+            export.Close();
+            var question = new SakrWindow(Sakr.Export.ModsFolder.FindSakr(catalog.Instance.Mods), Sakr.Review.SakrVersion.Original);
+            question.Show();
+            await Idle();
+            Photograph(question, output, $"q4-{language}-sakr");
+            question.Close();
+            main.Close();
+        }
+        Words.Language.English = before;
     }
 
     private static async Task ModSteps(string output, string organizer, string profile, string package, Dictionary<string, object?> log)

@@ -1,4 +1,5 @@
 using System.Text.Json;
+using static Sakr.Words.Language;
 
 namespace Sakr.Review;
 
@@ -34,7 +35,7 @@ public sealed record LabelFile(IReadOnlyList<ImportedLabel> Labels, IReadOnlySet
         }
         catch (Exception e) when (e is JsonException or InvalidDataException or KeyNotFoundException or InvalidOperationException or FormatException)
         {
-            throw new InvalidDataException("Esse arquivo não é um progresso da tela de rotulagem. Escolha o .json baixado por ela, com nome começado em “rotulos-”.");
+            throw new InvalidDataException(L("Esse arquivo não é um progresso da tela de rotulagem. Escolha o .json baixado por ela, com nome começado em “rotulos-”.", "That file is not a progress file from the labeling page. Choose the .json it downloaded, with a name starting with “rotulos-”."));
         }
     }
 }
